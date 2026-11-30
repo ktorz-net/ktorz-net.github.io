@@ -162,13 +162,14 @@ takes the first move.</p>
 <p>The tutorial is organized in 2 python files (as in the
 <a href="../../hello/first-bot/">first bot</a> tutorial):</p>
 <ul>
-<li><code>connect4dqn.py</code>: the implementation of the <em>DQN</em> Bot, its network and its
-  experience replay. </li>
+<li><code>c4dbnbot.py</code>: the <code>QNetwork</code> class, the <code>encode</code> function, and the
+  <code>DqnBot</code> class with its experience replay.</li>
 <li><code>c4dqn-launch.py</code>: the script to launch and monitor the training.</li>
 </ul>
 <h2 id="the-q-network">The Q-Network</h2>
-<p>The network takes an encoded game state in input (<span class="arithmatex">\(2 \times 7 \times 6\)</span> binary
-pixels, so 84 input values) and outputs the <span class="arithmatex">\(7\)</span> <em>Q-Values</em> <span class="arithmatex">\(\mathit{qvalues}(s, a)\)</span>.</p>
+<p>The <code>QNetwork</code> class is defined in <code>c4dbnbot.py</code>. The network takes an encoded
+game state in input (<span class="arithmatex">\(2 \times 7 \times 6\)</span> binary pixels, so 84 input values)
+and outputs the <span class="arithmatex">\(7\)</span> <em>Q-Values</em> <span class="arithmatex">\(\mathit{qvalues}(s, a)\)</span>.</p>
 <pre><code class="language-python">import torch
 import torch.nn as nn
 
@@ -188,8 +189,9 @@ class QNetwork( nn.Module ):
 </code></pre>
 <p>So, at this point, the <code>hidden</code> parameter is set to <em>128</em> by default (the size of the hidden layers).</p>
 <h2 id="the-state-encoding">The State Encoding</h2>
-<p>The encoding function converts a <code>Grid</code> into a binary image, from the
-player's perspective (the player identifier is provided by the <code>wakeUp</code> method):</p>
+<p>The <code>encode</code> function is also defined in <code>c4dbnbot.py</code>. It converts a <code>Grid</code>
+into a binary image, from the player's perspective (the player identifier is
+provided by the <code>wakeUp</code> method):</p>
 <pre><code class="language-python">def encode( grid, playerId ) :
     &quot;&quot;&quot;Encode the grid as 2 binary plans (from playerId's perspective):
     plan-0: the player's pieces, plan-1: the opponent's pieces.&quot;&quot;&quot;
@@ -204,9 +206,10 @@ player's perspective (the player identifier is provided by the <code>wakeUp</cod
 </code></pre>
 <p>The result is a 2-plans <span class="arithmatex">\(7 \times 6\)</span> image, flattened as a vector of <span class="arithmatex">\(84\)</span>
 values compatible with the <code>QNetwork</code> input layer.</p>
-<h2 id="the-bot-its-experience-and-its-decisions">The Bot, its Experience and its Decisions</h2>
-<p>The <code>Bot</code> (in <code>connect4dqn.py</code>) extends <code>hk.Player</code>, as any
+<h2 id="the-dqnbot-class-its-experience-and-its-decisions">The DqnBot Class, its Experience and its Decisions</h2>
+<p>The <code>DqnBot</code> class, also defined in <code>c4dbnbot.py</code>, extends <code>hk.Player</code>, as any
 <em>HackaGames</em> bot, and implements the classical <em>DQN</em> components:</p>
+<p>Add dependancies and a first global variable.</p>
 <pre><code class="language-python">import random
 from collections import deque
 
@@ -215,8 +218,9 @@ from hackagames.connect4.grid import Grid
 
 # All the legal actions, one per column :
 ACTIONS= [ chr( ord('A')+i ) for i in range(7) ]
-
-class Bot( hk.Player ):
+</code></pre>
+<p>Then, define the new bot, and build required attributes in class constructor <code>__inti__()</code>:</p>
+<pre><code class="language-python">class DqnBot( hk.Player ):
 
     def __init__(self, config= None) :
         super().__init__()
@@ -229,9 +233,6 @@ class Bot( hk.Player ):
         self._targetNet= QNetwork( c['hidden'] )
         self._targetNet.load_state_dict( self._policyNet.state_dict() )
         self._optimizer= torch.optim.Adam( self._policyNet.parameters(), lr= c['lr'] )
-        if c['load'] :
-            self._policyNet.load_state_dict( torch.load( c['load'] ) )
-            self._targetNet.load_state_dict( self._policyNet.state_dict() )
         # Experience replay:
         self._buffer= deque( maxlen= c['buffer_size'] )
         # Bot and learning statuses:
@@ -247,6 +248,11 @@ class Bot( hk.Player ):
     # Game status / evaluation:
     def results(self) :
         return self._results
+
+    # Explotation/Exploration compromise:
+    def setEpsilon(self, value):
+        self._epsilon= value
+        return self
 </code></pre>
 <p>To notice:</p>
 <ul>
@@ -380,7 +386,7 @@ Here is the complete <code>learn</code> method:</p>
 </ul>
 <h2 id="the-configuration">The Configuration</h2>
 <p>All the tunable parts are regrouped in the <code>CONFIG</code> dictionary at the head of
-the <code>connect4dqn.py</code> file:</p>
+the <code>c4dbnbot.py</code> file:</p>
 <pre><code class="language-python">CONFIG= {
     # Learning dynamics:
     'gamma'          : 0.99,    # discount factor of future rewards
@@ -445,7 +451,7 @@ the <code>connect4dqn.py</code> file:</p>
 <em>DQN</em> bot, and a random opponent (the <code>firstBot</code>) to train against:</p>
 <pre><code class="language-python">from hackagames.connect4 import Connect4Master
 from hackagames.connect4.firstBot import Bot as RandomBot
-from connect4dqn import Bot as DqnBot
+from c4dbnbot import DqnBot
 
 # Instanciate the game-master, a learning bot, and a random opponent:
 gameMaster= Connect4Master()
@@ -454,15 +460,28 @@ opponent= RandomBot()
 
 # Train during xx games (the master alternates the first player):
 results= []
-for epsilon in [1.0, 0.5, 0.4, 0.3, 0.1, 0.05] :
-    bot._epsilon= epsilon
-    results+= gameMaster.launchLocal( [bot, opponent], 100 )[0]
+bot.setEpsilon(1.0)
+results+= gameMaster.launchLocal( [bot, opponent], 100 )[0]
+
+bot.setEpsilon(0.1)
+results+= gameMaster.launchLocal( [bot, opponent], 200 )[0]
 
 # Save the learned weights:
 import torch
 torch.save( bot._policyNet.state_dict(), 'connect4-dqn.pt' )
-
-# Analyze the results, 100 games by 100 games:
+</code></pre>
+<p>The results are provided as a list (one entry per played game, <span class="arithmatex">\(1\)</span> for a win,
+<span class="arithmatex">\(-1\)</span> for a loss and <span class="arithmatex">\(0\)</span> for a draw), and <code>launchLocal</code> returns the list of
+results for each player — hence the <code>[0]</code> to focus on the <em>DQN</em> bot.</p>
+<p>A convenient way to evaluate the training is to plot the <strong>win rate</strong> over
+windows of 100 games (as above): the win rate should clearly exceed the
+<span class="arithmatex">\(50\%\)</span> of a purely random player, and reach more than <span class="arithmatex">\(70\%\)</span> after a few
+thousands games (expect several minutes of computation on a standard laptop,
+more with a random-ish <span class="arithmatex">\(\epsilon_{\text{decay}}\)</span>).
+Remember that the game-master alternates the first player between the games:
+with the first move, Connect4 is favorable, and the win-rate window reflects
+an average of the two configurations.</p>
+<pre><code class="language-python"># Analyze the results, 100 games by 100 games:
 import matplotlib.pyplot as plt
 
 winRates= []
@@ -477,29 +496,24 @@ plt.ylabel( 'win rate (over 100 games)' )
 plt.title( 'DQN (X) versus random opponent (O)' )
 plt.show()
 </code></pre>
-<p>The results are provided as a list (one entry per played game, <span class="arithmatex">\(1\)</span> for a win,
-<span class="arithmatex">\(-1\)</span> for a loss and <span class="arithmatex">\(0\)</span> for a draw), and <code>launchLocal</code> returns the list of
-results for each player — hence the <code>[0]</code> to focus on the <em>DQN</em> bot.</p>
-<p>Run it:</p>
+<p>Run it :</p>
 <pre><code class="language-sh">python3 c4dqn-launch.py
 </code></pre>
-<p>A convenient way to evaluate the training is to plot the <strong>win rate</strong> over
-windows of 100 games (as above): the win rate should clearly exceed the
-<span class="arithmatex">\(50\%\)</span> of a purely random player, and reach more than <span class="arithmatex">\(70\%\)</span> after a few
-thousands games (expect several minutes of computation on a standard laptop,
-more with a random-ish <span class="arithmatex">\(\epsilon_{\text{decay}}\)</span>).
-Remember that the game-master alternates the first player between the games:
-with the first move, Connect4 is favorable, and the win-rate window reflects
-an average of the two configurations.</p>
-<h2 id="play-with-the-trained-policy">Play with the Trained Policy</h2>
-<p>To play some games with the learned policy, without learning (frozen
-network and pure exploitation).</p>
-<p>First, modify <code>DqnBot</code> constructor to allow loading an initial network configuration.</p>
+<h2 id="train-the-policy-and-experiement-it">Train the policy and experiement it</h2>
+<p>however, only 100 games per learning step, with only 2 learning step is clearlly light.
+By increasing the number of games in learning steps, it would be interesting to : </p>
+<ol>
+<li>Decrease smoosly the exploration rate (<code>epsilon</code>).</li>
+<li>Work on the reward function to add incitive during the game (typically reward if the player has a lot of alligned 3 pieces).</li>
+</ol>
+<p>Then, to play some games with a learned policy (frozen exploration), 
+first, modify the <code>DqnBot</code> constructor to allow loading an initial network
+configuration.</p>
 <pre><code class="language-python">if networkFile :
     self._policyNet.load_state_dict( torch.load( networkFile ) )
     self._targetNet.load_state_dict( self._policyNet.state_dict() )
 </code></pre>
-<p>Then configure the bot properly, with a learning rate on <span class="arithmatex">\(0.0\)</span>.</p>
+<p>Second, configure the bot properly, with a learning rate and exploration on <span class="arithmatex">\(0.0\)</span>.</p>
 <p>To notice that it is possible to use <code>PlayerShell</code> to confront yourself the AI.</p>
 <pre><code class="language-python">from hackagames.connect4.shell import PlayerShell
 </code></pre>
@@ -513,7 +527,8 @@ network and pure exploitation).</p>
 <li><strong>Dueling DQN</strong> and <strong>Prioritized Replay</strong>: improve respectively the value
   decomposition of the network and the replay sampling.</li>
 <li><strong>Self-Play</strong>: play against a copy of the agent itself (or a frozen past
-  version) to improve over a random opponent. Just instantiate 2 <code>Bot</code> on the
+  version) to improve over a random opponent. Just instantiate 2 <code>DqnBot</code>
+  instances on the
   same network weights: <code>gameMaster.launchLocal( [botA, botB], 10_000 )</code> —
   still <code>bot.results()</code> to monitor <code>botA</code>.</li>
 <li>For a <em>policy-gradient</em> approach, see the <a href="../drl/">Deep RL</a> tutorial, and
