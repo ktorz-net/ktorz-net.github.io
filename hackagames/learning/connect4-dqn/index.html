@@ -124,42 +124,44 @@
 <a href="../../games/connect4/"><em>Connect4</em></a>: a <strong>Deep Q-Network</strong> (<em>DQN</em>, <a href="https://en.wikipedia.org/wiki/Deep_Q-learning">cf.
 Wikipedia</a>).
 As seen in the <a href="../qlearning/">Q-Learning</a> tutorial, the reinforcement learning
-agent computes the interest <code>qvalues(s, a)</code> of executing an action <code>a</code> from a
+agent estimates the value <code>qvalues(s, a)</code> of taking an action <code>a</code> in a
 state <code>s</code>.
-The difficulty with Q-Learning is to enumerate all the states and actions
-explicitly: with Connect4, the game states number is up to <span class="arithmatex">\(4.5 \times 10^{12}\)</span>.</p>
-<p>Here, instead of a dictionary, the <code>qvalues(s, a)</code> are <strong>approximated by a deep
-neural network</strong>: this is the classical (<em>vanilla</em>) DQN method of <a href="https://www.nature.com/articles/nature14236">DeepMind
-(2015)</a>.</p>
+One difficulty with Q-Learning is explicitly enumerating all state-action pairs:
+in Connect4, the number of game states can reach <span class="arithmatex">\(4.5 \times 10^{12}\)</span>.</p>
+<p>Here, we use a <strong>deep neural network</strong> to approximate <code>qvalues(s, a)</code> instead of
+storing them in a dictionary. This is the classical (<em>vanilla</em>) DQN method
+introduced by <a href="https://www.nature.com/articles/nature14236">DeepMind (2015)</a>.</p>
 <p>Prerequisites:</p>
 <ul>
-<li>Have followed the <a href="../../hello/first-bot/">first bot</a> tutorial and know the
-  <em>Connect4</em> game and its <a href="../../games/connect4/">Grid</a> API.</li>
-<li>Understand the Q-Learning concepts of the <a href="../qlearning/">Q-Learning</a>
+<li>Complete the <a href="../../hello/first-bot/">first bot</a> tutorial and be familiar with
+  the <em>Connect4</em> game and its <a href="../../games/connect4/">Grid</a> API.</li>
+<li>Understand the concepts introduced in the <a href="../qlearning/">Q-Learning</a>
   tutorial.</li>
-<li>The <code>torch</code> (PyTorch) and <code>matplotlib</code> python libraries: <code>pip install torch matplotlib</code></li>
+<li>Install the <code>torch</code> (PyTorch) and <code>matplotlib</code> Python libraries:
+  <code>pip install torch matplotlib</code></li>
 </ul>
 <h2 id="the-learning-problem">The Learning Problem</h2>
 <p>To learn from a game, an AI must be able to model it as a <strong>Markovian Decision
-Process</strong> (<em>MDP</em>): states, actions, rewards and transitions.</p>
+Process</strong> (<em>MDP</em>): states, actions, rewards, and transitions.</p>
 <ul>
 <li><strong>The states:</strong> the perceived Connect4 grid. It is convenient to convert the
-  grid into a binary <em>image</em> of 2 plans: one for our pieces, one for the
-  opponent's.</li>
-<li><strong>The actions:</strong> the 7 columns (<code>A</code> ... <code>G</code>). Notice that some actions can be
-  illegal (full columns) and must be hidden to the agent, otherwise the
-  game-master silently replaces them by random ones.</li>
-<li><strong>The rewards:</strong> only at the end of the game: <span class="arithmatex">\(+1\)</span> for a win, <span class="arithmatex">\(0\)</span> for a draw
-  and <span class="arithmatex">\(-1\)</span> for a loss (<em>exactly</em> the <code>result</code> value provided to the <code>sleep</code>
-  method). All the intermediate rewards are <span class="arithmatex">\(0\)</span>. That is a <em>sparse reward</em> configuration, the DQN has to figure-out by itself which action drove to victory.</li>
+  grid into a binary <em>image</em> with two channels: one for our pieces and one for
+  the opponent's.</li>
+<li><strong>The actions:</strong> the 7 columns (<code>A</code> ... <code>G</code>). Some actions can be illegal
+  (full columns) and must be masked for the agent; otherwise, the game master
+  silently replaces them with random actions.</li>
+<li><strong>The rewards:</strong> given only at the end of the game: <span class="arithmatex">\(+1\)</span> for a win, <span class="arithmatex">\(0\)</span> for a
+  draw, and <span class="arithmatex">\(-1\)</span> for a loss (<em>exactly</em> the <code>result</code> value provided to the
+  <code>sleep</code> method). All intermediate rewards are <span class="arithmatex">\(0\)</span>. This is a <em>sparse reward</em>
+  configuration: the DQN must determine by itself which actions led to victory.</li>
 <li><strong>A game</strong> is a learning <em>episode</em>.</li>
 </ul>
-<p>The opponent is considered as part of the environment: from the agent's
+<p>The opponent is considered part of the environment: from the agent's
 perspective, the next state after an action includes the opponent's reply.
-Remember also that, between games, the game-master alternates which player
+Remember also that, between games, the game master alternates which player
 takes the first move.</p>
 <h2 id="ingredients">Ingredients</h2>
-<p>The tutorial is organized in 2 python files (as in the
+<p>The tutorial is organized into two Python files (as in the
 <a href="../../hello/first-bot/">first bot</a> tutorial):</p>
 <ul>
 <li><code>c4dbnbot.py</code>: the <code>QNetwork</code> class, the <code>encode</code> function, and the
@@ -168,7 +170,7 @@ takes the first move.</p>
 </ul>
 <h2 id="the-q-network">The Q-Network</h2>
 <p>The <code>QNetwork</code> class is defined in <code>c4dbnbot.py</code>. The network takes an encoded
-game state in input (<span class="arithmatex">\(2 \times 7 \times 6\)</span> binary pixels, so 84 input values)
+game state as input (<span class="arithmatex">\(2 \times 7 \times 6\)</span> binary values, so 84 input values)
 and outputs the <span class="arithmatex">\(7\)</span> <em>Q-Values</em> <span class="arithmatex">\(\mathit{qvalues}(s, a)\)</span>.</p>
 <pre><code class="language-python">import torch
 import torch.nn as nn
@@ -187,14 +189,14 @@ class QNetwork( nn.Module ):
     def forward(self, state) :
         return self._layers( state )
 </code></pre>
-<p>So, at this point, the <code>hidden</code> parameter is set to <em>128</em> by default (the size of the hidden layers).</p>
+<p>Here, the <code>hidden</code> parameter defaults to <em>128</em>, the size of each hidden layer.</p>
 <h2 id="the-state-encoding">The State Encoding</h2>
 <p>The <code>encode</code> function is also defined in <code>c4dbnbot.py</code>. It converts a <code>Grid</code>
 into a binary image, from the player's perspective (the player identifier is
 provided by the <code>wakeUp</code> method):</p>
 <pre><code class="language-python">def encode( grid, playerId ) :
-    &quot;&quot;&quot;Encode the grid as 2 binary plans (from playerId's perspective):
-    plan-0: the player's pieces, plan-1: the opponent's pieces.&quot;&quot;&quot;
+    &quot;&quot;&quot;Encode the grid as two binary channels (from playerId's perspective):
+    channel 0: the player's pieces; channel 1: the opponent's pieces.&quot;&quot;&quot;
     x= torch.zeros( 2, grid.columnSize(), grid.heightMax() )
     for c in range( grid.columnSize() ) :
         for h, piece in enumerate( grid.column(c) ) : # h=0 is the bottom row.
@@ -204,22 +206,22 @@ provided by the <code>wakeUp</code> method):</p>
                 x[1, c, h]= 1.0
     return x.flatten()
 </code></pre>
-<p>The result is a 2-plans <span class="arithmatex">\(7 \times 6\)</span> image, flattened as a vector of <span class="arithmatex">\(84\)</span>
-values compatible with the <code>QNetwork</code> input layer.</p>
-<h2 id="the-dqnbot-class-its-experience-and-its-decisions">The DqnBot Class, its Experience and its Decisions</h2>
-<p>The <code>DqnBot</code> class, also defined in <code>c4dbnbot.py</code>, extends <code>hk.Player</code>, as any
-<em>HackaGames</em> bot, and implements the classical <em>DQN</em> components:</p>
-<p>Add dependancies and a first global variable.</p>
+<p>The result is a two-channel <span class="arithmatex">\(7 \times 6\)</span> image, flattened into a vector of <span class="arithmatex">\(84\)</span>
+values matching the <code>QNetwork</code> input layer.</p>
+<h2 id="the-dqnbot-class-experience-and-decisions">The DqnBot Class: Experience and Decisions</h2>
+<p>The <code>DqnBot</code> class is also defined in <code>c4dbnbot.py</code>. Like any <em>HackaGames</em> bot,
+it extends <code>hk.Player</code>. It implements the classical <em>DQN</em> components:</p>
+<p>Start by adding the required imports and defining the legal actions:</p>
 <pre><code class="language-python">import random
 from collections import deque
 
 import hacka as hk
 from hackagames.connect4.grid import Grid
 
-# All the legal actions, one per column :
+# All the legal actions, one per column:
 ACTIONS= [ chr( ord('A')+i ) for i in range(7) ]
 </code></pre>
-<p>Then, define the new bot, and build required attributes in class constructor <code>__inti__()</code>:</p>
+<p>Then define the bot and initialize its attributes in the <code>__init__()</code> constructor:</p>
 <pre><code class="language-python">class DqnBot( hk.Player ):
 
     def __init__(self, config= None) :
@@ -249,20 +251,20 @@ ACTIONS= [ chr( ord('A')+i ) for i in range(7) ]
     def results(self) :
         return self._results
 
-    # Explotation/Exploration compromise:
+    # Exploration/exploitation trade-off:
     def setEpsilon(self, value):
         self._epsilon= value
         return self
 </code></pre>
-<p>To notice:</p>
+<p>Key points:</p>
 <ul>
-<li><strong>Two networks</strong>: the <code>_policyNet</code> providing the current estimation
-  <span class="arithmatex">\(\mathit{qvalues}(s, a)\)</span>, and <code>_targetNet</code>, a frozen copy used to compute the
-  <em>targets</em> during learning (it stabilize the updates).</li>
-<li><strong>An experience <code>_buffer</code></strong>: a <code>deque</code> (of a limited length) recording the
-  transitions, so the learning steps can sample random <em>mini-batches</em> (instead
-  of learning on consecutive moves only).</li>
-<li><strong>An <code>epsilon</code> attribute</strong> for the exploration, as in the Q-Learning
+<li><strong>Two networks</strong>: <code>_policyNet</code> provides the current estimates of
+  <span class="arithmatex">\(\mathit{qvalues}(s, a)\)</span>, while <code>_targetNet</code> is a periodically synchronized
+  copy used to compute the learning <em>targets</em>, which stabilizes the updates.</li>
+<li><strong>An experience <code>_buffer</code></strong>: a bounded <code>deque</code> that records transitions,
+  allowing the learning steps to sample random <em>mini-batches</em> instead of
+  learning only from consecutive moves.</li>
+<li><strong>An <code>epsilon</code> attribute</strong> that controls exploration, as in the Q-Learning
   tutorial.</li>
 </ul>
 <p>The <code>perceive</code> method updates the <code>grid</code>, encodes the state, and closes the
@@ -288,11 +290,11 @@ reward, done)</code>:</p>
         self._awaitingReward= done
         self._lastState= None if done else state
 </code></pre>
-<p>To notice that the <code>done</code> flag is set when the game ends: the grid shows a
-winner or no more pieces can be played.</p>
-<p>The decision method applies the <strong><span class="arithmatex">\(\epsilon\)</span>-greedy</strong> heuristic and relies on
+<p>The <code>done</code> flag is set when the game ends, either because the grid has a winner
+or because no moves remain.</p>
+<p>The <code>decide</code> method applies the <strong><span class="arithmatex">\(\epsilon\)</span>-greedy</strong> heuristic and relies on
 the Q-Values of the policy network. It is important to mask the full columns:
-since the game-master silently replaces illegal actions by random ones, a
+since the game master silently replaces illegal actions with random ones, a
 Q-Value estimation on a full column should never be considered:</p>
 <pre><code class="language-python">    def decide(self) :
         options= self._grid.possibilities()
@@ -309,12 +311,12 @@ Q-Value estimation on a full column should never be considered:</p>
         self._lastAction= ACTIONS.index( action )
         return hk.DataTree( action )
 </code></pre>
-<p>Finally, the <code>sleep</code> method provides the end-of-game result (<span class="arithmatex">\(1\)</span>, <span class="arithmatex">\(0\)</span> or
-<span class="arithmatex">\(-1\)</span>): exactly the reward of the last transition. To notice that the
-game-master calls <code>perceive</code> a last time with the final grid, then <code>sleep</code>:
-so, the last transition has already been recorded in <code>_buffer</code>, but with a
-<span class="arithmatex">\(0\)</span> reward — <code>sleep</code> patches it with the actual game result, then triggers the
-learning steps:</p>
+<p>Finally, the <code>sleep</code> method receives the end-of-game result (<span class="arithmatex">\(1\)</span>, <span class="arithmatex">\(0\)</span>, or
+<span class="arithmatex">\(-1\)</span>), which is exactly the reward of the last transition. Note that the
+game master calls <code>perceive</code> one final time with the final grid and then calls
+<code>sleep</code>. Therefore, the last transition has already been recorded in <code>_buffer</code>,
+but with a <span class="arithmatex">\(0\)</span> reward — <code>sleep</code> replaces it with the actual game result and
+then triggers the learning steps:</p>
 <pre><code class="language-python">    def sleep(self, result) :
         c= self._config
         # Patch the reward of the last (terminal) transition:
@@ -322,27 +324,25 @@ learning steps:</p>
             s, a, s2, valid, r, d= self._buffer[-1]
             self._buffer[-1]= (s, a, s2, valid, float(result), d)
         # Learning:
-        if c['epsilon'] &gt; 0.0 and len(self._buffer) &gt;= c['learning_starts'] :
+        if self._epsilon &gt; 0.0 and len(self._buffer) &gt;= c['learning_starts'] :
             self.learn()
-            # Decay the exploration rate and sync the target network:
+            # Update the game counter and synchronize the target network:
             self._gameId+= 1
             if self._gameId % c['target_update'] == 0 :
                 self._targetNet.load_state_dict( self._policyNet.state_dict() )
         self._results.append( result )
 </code></pre>
-<p>An <em>hyper-parameter</em> worth noticing is the <code>learning_starts</code> value: the
-learning steps are triggered only once enough transitions have been recorded
-(500 with the default configuration).</p>
+<p>The <code>learning_starts</code> hyperparameter controls when learning begins: by default,
+training starts after 500 transitions have been recorded.</p>
 <h2 id="the-learning-step">The Learning Step</h2>
-<p>The learning steps are performed at the end of each game, on <em>mini-batches</em>
-randomly sampled from the <code>_buffer</code>.
-It consists of a classical gradient descent toward the <strong>DQN target</strong>:</p>
+<p>At the end of each game, the agent performs gradient-descent updates on
+<em>mini-batches</em> randomly sampled from the <code>_buffer</code>. For a non-terminal next
+state, each update minimizes the distance to the <strong>DQN target</strong>:</p>
 <div class="arithmatex">\[ \mathit{target}(s, a) = r + \gamma \times \max_{a' \in A_{s'}}\ Q_{\mathit{target}}(s', a') \]</div>
-<p>with <span class="arithmatex">\(\gamma\)</span> the discount factor (<code>gamma</code>), and <span class="arithmatex">\(Q_{\mathit{target}}\)</span> the
-frozen target network.
-The estimated <span class="arithmatex">\(\mathit{qvalues}(s, a)\)</span> is driven toward the target by
-minimizing the <em>Huber</em> loss, which is less sensitive to extreme targets than
-the squared error.
+<p>where <span class="arithmatex">\(\gamma\)</span> is the discount factor (<code>gamma</code>) and <span class="arithmatex">\(Q_{\mathit{target}}\)</span> is the
+target network.
+The estimated Q-value is driven toward the target by minimizing the <em>Huber</em>
+loss, which is less sensitive to extreme targets than the squared-error loss.
 Here is the complete <code>learn</code> method:</p>
 <pre><code class="language-python">    # The learning step:
     def learn(self) :
@@ -373,19 +373,19 @@ Here is the complete <code>learn</code> method:</p>
             torch.nn.utils.clip_grad_norm_( self._policyNet.parameters(), 1.0 )
             self._optimizer.step()
 </code></pre>
-<p>To notice:</p>
+<p>Key points:</p>
 <ul>
-<li>The <code>grad_steps</code> <em>hyper-parameter</em> sets how many gradient descents are
-  performed at each game end (32 per game by default).</li>
-<li>The full columns are also hidden in the targets: their Q-Values should
-  never contribute to the <span class="arithmatex">\(\max\)</span> operator.</li>
+<li>The <code>grad_steps</code> <em>hyperparameter</em> sets how many gradient descents are
+  performed at the end of each game (32 per game by default).</li>
+<li>Full columns are also masked when computing the targets: their Q-Values
+  should never contribute to the <span class="arithmatex">\(\max\)</span> operator.</li>
 <li>When a game ends (<code>done</code>), the target reduces to the reward: <span class="arithmatex">\(r\)</span>
   (no future to take into account).</li>
-<li>The gradient norms are clipped (max <span class="arithmatex">\(1.0\)</span>) for stability, a classical
+<li>The gradient norms are clipped (max <span class="arithmatex">\(1.0\)</span>) for stability, a common
   practice in deep RL.</li>
 </ul>
 <h2 id="the-configuration">The Configuration</h2>
-<p>All the tunable parts are regrouped in the <code>CONFIG</code> dictionary at the head of
+<p>All the tunable parameters are grouped in the <code>CONFIG</code> dictionary at the top of
 the <code>c4dbnbot.py</code> file:</p>
 <pre><code class="language-python">CONFIG= {
     # Learning dynamics:
@@ -395,70 +395,67 @@ the <code>c4dbnbot.py</code> file:</p>
     'batch_size'     : 64,      # transitions sampled per gradient descent
     'learning_starts': 500,     # recorded transitions before learning starts
     # Experience replay:
-    'buffer_size'    : 100_000, # maximal number of stored transitions
+    'buffer_size'    : 100_000, # maximum number of stored transitions
     # Exploration:
     'epsilon'        : 1.0,     # initial exploration rate
     # Networks:
     'hidden'         : 128,     # size of the hidden layers
-    'target_update'  : 25,      # games between two synchronizations of the target network
+    'target_update'  : 25,      # games between target-network updates
 }
 </code></pre>
-<p>Here are some hints to configure the learning:</p>
+<p>Here are some hints for tuning the training:</p>
 <table>
 <thead>
 <tr>
 <th>Parameter</th>
-<th>To be tuned when...</th>
+<th>When to tune it</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>epsilon_decay</code></td>
-<td><strong>First try:</strong> the smaller the value, the faster the agent exploits (and the sooner you see progresses, but with a risk of bad habits). With <code>0.9995</code>, the exploration rate reaches its minimal value after about 6 000 games; with <code>0.995</code>, after about 600 games.</td>
-</tr>
-<tr>
 <td><code>lr</code></td>
-<td>Loss diverges (results collapse): decrease it. Learning is too slow: increase it (×2 or ÷2 steps).</td>
+<td>If the loss diverges or results collapse, decrease it. If learning is too slow, increase it. Adjust it by factors of two.</td>
 </tr>
 <tr>
 <td><code>learning_starts</code></td>
-<td>Learning is triggered too soon, on a too poor experience: increase (e.g. 2 000). Memory usage is a concern: decrease.</td>
+<td>If learning starts with insufficient experience, increase it (e.g., to 2 000). If memory usage is a concern, decrease it.</td>
 </tr>
 <tr>
 <td><code>grad_steps</code>, <code>batch_size</code></td>
-<td>Learning is too slow (time budget): decrease <code>grad_steps</code>. Learning is too noisy: increase <code>batch_size</code> and decrease <code>lr</code>.</td>
+<td>If learning is too slow, decrease <code>grad_steps</code>. If learning is too noisy, increase <code>batch_size</code> and decrease <code>lr</code>.</td>
 </tr>
 <tr>
 <td><code>buffer_size</code></td>
-<td>The agent forgets its early wins/losses: increase. The game dynamics is too old-fashioned: decrease. For Connect4, 100 000 transitions (about 7 000 games) is a good maximal size.</td>
+<td>If the agent forgets its early wins and losses too quickly, increase it. If old transitions make learning unstable, decrease it. For Connect4, 100 000 transitions (about 7 000 games) is a reasonable maximum size.</td>
 </tr>
 <tr>
 <td><code>target_update</code></td>
-<td>Targets are too noisy: decrease (closer synchronization). Training is slow: increase.</td>
+<td>If the targets are too noisy, decrease it to synchronize the networks more often. If training is slow, increase it.</td>
 </tr>
 <tr>
 <td><code>hidden</code></td>
-<td>The agent plateaus, and the loss is high: the network under-fits, increase. Slow convergence with low loss: maybe useless parameters — decrease.</td>
+<td>If the agent plateaus with high loss, the network may be underfitting: increase it. If convergence is slow despite low loss, the network may be unnecessarily large: decrease it.</td>
 </tr>
 <tr>
 <td><code>gamma</code></td>
-<td>Classic: keep <span class="arithmatex">\(0.99\)</span> for a game of at most 42 moves. <span class="arithmatex">\(1.0\)</span> (no discount) could also work, since the reward is only terminal.</td>
+<td>A typical value is <span class="arithmatex">\(0.99\)</span> for a game of at most 42 moves. <span class="arithmatex">\(1.0\)</span> (no discount) can also work because the reward is only terminal.</td>
 </tr>
 </tbody>
 </table>
 <h2 id="launch-the-training">Launch the Training</h2>
-<p>The launch script (<code>c4dqn-launch.py</code>) instanciates the game-master, the
-<em>DQN</em> bot, and a random opponent (the <code>firstBot</code>) to train against:</p>
+<p>The launch script (<code>c4dqn-launch.py</code>) instantiates the game master, the
+<em>DQN</em> bot, and a random opponent (<code>RandomBot</code>) to train against:</p>
 <pre><code class="language-python">from hackagames.connect4 import Connect4Master
 from hackagames.connect4.firstBot import Bot as RandomBot
 from c4dbnbot import DqnBot
 
-# Instanciate the game-master, a learning bot, and a random opponent:
+# Instantiate the game master, a learning bot, and a random opponent:
 gameMaster= Connect4Master()
-bot= DqnBot( { 'epsilon_decay': 0.9995 } )
+bot= DqnBot()
 opponent= RandomBot()
 
-# Train during xx games (the master alternates the first player):
+# Train for 300 games in two exploration phases:
+# (the master alternates the first player)
 results= []
 bot.setEpsilon(1.0)
 results+= gameMaster.launchLocal( [bot, opponent], 100 )[0]
@@ -470,18 +467,17 @@ results+= gameMaster.launchLocal( [bot, opponent], 200 )[0]
 import torch
 torch.save( bot._policyNet.state_dict(), 'connect4-dqn.pt' )
 </code></pre>
-<p>The results are provided as a list (one entry per played game, <span class="arithmatex">\(1\)</span> for a win,
-<span class="arithmatex">\(-1\)</span> for a loss and <span class="arithmatex">\(0\)</span> for a draw), and <code>launchLocal</code> returns the list of
+<p>The results are provided as a list (one entry per game played: <span class="arithmatex">\(1\)</span> for a win,
+<span class="arithmatex">\(-1\)</span> for a loss, and <span class="arithmatex">\(0\)</span> for a draw), and <code>launchLocal</code> returns the list of
 results for each player — hence the <code>[0]</code> to focus on the <em>DQN</em> bot.</p>
 <p>A convenient way to evaluate the training is to plot the <strong>win rate</strong> over
-windows of 100 games (as above): the win rate should clearly exceed the
-<span class="arithmatex">\(50\%\)</span> of a purely random player, and reach more than <span class="arithmatex">\(70\%\)</span> after a few
-thousands games (expect several minutes of computation on a standard laptop,
-more with a random-ish <span class="arithmatex">\(\epsilon_{\text{decay}}\)</span>).
-Remember that the game-master alternates the first player between the games:
-with the first move, Connect4 is favorable, and the win-rate window reflects
+windows of 100 games (as shown below). With enough training games, the win rate
+should clearly exceed the <span class="arithmatex">\(50\%\)</span> of a purely random player and can reach more
+than <span class="arithmatex">\(70\%\)</span> (expect several minutes of computation on a standard laptop).
+Remember that the game master alternates the first player between games:
+the first player has an advantage in Connect4, and the win-rate window reflects
 an average of the two configurations.</p>
-<pre><code class="language-python"># Analyze the results, 100 games by 100 games:
+<pre><code class="language-python"># Analyze the results in windows of 100 games:
 import matplotlib.pyplot as plt
 
 winRates= []
@@ -490,51 +486,59 @@ for i in range(0, size, 100) :
     window= results[i:min(i+100, size)]
     winRates.append( sum( [1.0 for r in window if r &gt; 0] ) / len(window) )
 
-plt.plot( [100*i for i in range(len(winRates))], winRates )
+plt.plot( [100*(i+1) for i in range(len(winRates))], winRates )
 plt.xlabel( 'games' )
 plt.ylabel( 'win rate (over 100 games)' )
 plt.title( 'DQN (X) versus random opponent (O)' )
 plt.show()
 </code></pre>
-<p>Run it :</p>
+<p>Run it:</p>
 <pre><code class="language-sh">python3 c4dqn-launch.py
 </code></pre>
-<h2 id="train-the-policy-and-experiement-it">Train the policy and experiement it</h2>
-<p>however, only 100 games per learning step, with only 2 learning step is clearlly light.
-By increasing the number of games in learning steps, it would be interesting to : </p>
+<h2 id="train-and-experiment-with-the-policy">Train and Experiment with the Policy</h2>
+<p>However, the first example runs only 100 games at full exploration and 200 at
+reduced exploration, which is unlikely to produce a strong policy. Increase the
+number of games in each phase, and consider:</p>
 <ol>
-<li>Decrease smoosly the exploration rate (<code>epsilon</code>).</li>
-<li>Work on the reward function to add incitive during the game (typically reward if the player has a lot of alligned 3 pieces).</li>
+<li>Gradually decreasing the exploration rate (<code>epsilon</code>) between training phases.</li>
+<li>Experimenting with reward shaping to provide intermediate incentives, such as
+   rewarding three-piece alignments.</li>
 </ol>
-<p>Then, to play some games with a learned policy (frozen exploration), 
-first, modify the <code>DqnBot</code> constructor to allow loading an initial network
-configuration.</p>
+<p>To play games with a saved policy without further learning or exploration, first
+add an optional <code>networkFile</code> parameter to the <code>DqnBot</code> constructor. After
+initializing both networks, load the saved weights when this parameter is
+provided:</p>
 <pre><code class="language-python">if networkFile :
     self._policyNet.load_state_dict( torch.load( networkFile ) )
     self._targetNet.load_state_dict( self._policyNet.state_dict() )
 </code></pre>
-<p>Second, configure the bot properly, with a learning rate and exploration on <span class="arithmatex">\(0.0\)</span>.</p>
-<p>To notice that it is possible to use <code>PlayerShell</code> to confront yourself the AI.</p>
+<p>Second, configure the bot with learning and exploration rates of <span class="arithmatex">\(0.0\)</span>:</p>
+<pre><code class="language-python">bot= DqnBot(
+    { 'lr': 0.0, 'epsilon': 0.0 },
+    networkFile= 'connect4-dqn.pt'
+)
+</code></pre>
+<p>You can use <code>PlayerShell</code> to play against the AI yourself:</p>
 <pre><code class="language-python">from hackagames.connect4.shell import PlayerShell
 </code></pre>
 <h2 id="going-further">Going Further</h2>
 <p>The <em>vanilla</em> DQN can be improved by several classical extensions:</p>
 <ul>
-<li><strong>Double DQN</strong>: the <span class="arithmatex">\(\max\)</span> of the target tends to over-estimate the
-  Q-Values. The <em>Double DQN</em> selects the best next action with the policy
-  network, but evaluates it with the target network. Only a few lines to
-  change in <code>learn</code>.</li>
-<li><strong>Dueling DQN</strong> and <strong>Prioritized Replay</strong>: improve respectively the value
-  decomposition of the network and the replay sampling.</li>
-<li><strong>Self-Play</strong>: play against a copy of the agent itself (or a frozen past
-  version) to improve over a random opponent. Just instantiate 2 <code>DqnBot</code>
-  instances on the
-  same network weights: <code>gameMaster.launchLocal( [botA, botB], 10_000 )</code> —
-  still <code>bot.results()</code> to monitor <code>botA</code>.</li>
-<li>For a <em>policy-gradient</em> approach, see the <a href="../drl/">Deep RL</a> tutorial, and
+<li><strong>Double DQN</strong>: the <span class="arithmatex">\(\max\)</span> of the target tends to overestimate the
+  Q-Values. <em>Double DQN</em> selects the best next action with the policy
+  network but evaluates it with the target network. Only a few lines of <code>learn</code>
+  need to be changed.</li>
+<li><strong>Dueling DQN</strong> and <strong>Prioritized Replay</strong>: improve the value decomposition
+  and the replay sampling, respectively.</li>
+<li><strong>Self-play</strong>: play against a copy of the agent itself (or a frozen past
+  version) to improve over a random opponent. Instantiate two <code>DqnBot</code> instances
+  sharing the same network weights:
+  <code>gameMaster.launchLocal( [botA, botB], 10_000 )</code>. Use <code>botA.results()</code> to
+  monitor the first bot.</li>
+<li>For a <em>policy-gradient</em> approach, see the <a href="../drl/">Deep RL</a> tutorial and
   its <em>PPO</em> implementation with <code>torchrl</code>.</li>
-<li>The next step for game AI is often to combine a neural network with a
-  tree-search: <em>MCTS</em> and <em>AlphaZero</em>-like methods.</li>
+<li>The next step for game AI is often to combine a neural network with
+  tree search: <em>MCTS</em> and <em>AlphaZero</em>-like methods.</li>
 </ul>
               
             </div>
