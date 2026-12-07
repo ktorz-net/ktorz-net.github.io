@@ -216,6 +216,42 @@ aLetter= chr( ord('A')+iColumn )
 </code></pre>
 <p>The source code is provided on <a href="https://github.com/ktorz-net/hackagames/tree/master/src/hackagames/connect4">github.com</a>.</p>
 <p>To go further, a specific tutorial explains how to use and configure a classical Deep Reinforcement Learning agent (a <em>Deep Q-Network</em>) on <em>Connect4</em>: <a href="../../learning/connect4-dqn/">Deep Q-Network</a>.</p>
+<h2 id="simple-bot">Simple Bot</h2>
+<p>This bot prioritizes winning moves, blocks the opponent’s immediate wins, and otherwise picks a random valid column.</p>
+<pre><code class="language-python">class SimpleBot( hk.Player ) :
+
+    def __init__(self) :
+        super().__init__()
+        self._grid= Grid()
+        self._playerId= 0
+
+    # Player interface:
+    def wakeUp(self, playerId, numberOfPlayers, gameConf) :
+        self._playerId= playerId
+
+    def perceive(self, gameState) :
+        self._grid.initializeFrom( gameState )
+
+    def decide(self) :
+        options= self._grid.possibilities()
+        opponentId= 3 - self._playerId
+        # 1. Win now:
+        for action in options :
+            if self._wins( action, self._playerId ) :
+                return hk.DataTree( action )
+        # 2. Block the opponent's immediate win:
+        for action in options :
+            if self._wins( action, opponentId ) :
+                return hk.DataTree( action )
+        # 3. Otherwise: random legal column.
+        return hk.DataTree( random.choice( options ) )
+
+    # Does playerId win by playing the column 'letter' ?
+    def _wins(self, letter, playerId) :
+        grid= self._grid.copy()
+        grid.playerPlay( playerId, letter )
+        return grid.winner() == playerId
+</code></pre>
               
             </div>
           </div><footer>

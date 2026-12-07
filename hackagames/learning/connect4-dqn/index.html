@@ -244,7 +244,8 @@ ACTIONS= [ chr( ord('A')+i ) for i in range(7) ]
         self._lastAction= None
         self._awaitingReward= False
         self._epsilon= c['epsilon']
-        self._gameId= 0
+        self._steps= 0      
+        self._updates= 0    
         self._results= []
 
     # Game status / evaluation:
@@ -297,6 +298,8 @@ the Q-Values of the policy network. It is important to mask the full columns:
 since the game master silently replaces illegal actions with random ones, a
 Q-Value estimation on a full column should never be considered:</p>
 <pre><code class="language-python">    def decide(self) :
+        self._steps+= 1
+        self.learn()
         options= self._grid.possibilities()
         # Exploration / Exploitation (epsilon-greedy):
         if random.random() &lt; self._epsilon :
@@ -318,18 +321,9 @@ game master calls <code>perceive</code> one final time with the final grid and t
 but with a <span class="arithmatex">\(0\)</span> reward — <code>sleep</code> replaces it with the actual game result and
 then triggers the learning steps:</p>
 <pre><code class="language-python">    def sleep(self, result) :
-        c= self._config
-        # Patch the reward of the last (terminal) transition:
         if self._awaitingReward :
             s, a, s2, valid, r, d= self._buffer[-1]
             self._buffer[-1]= (s, a, s2, valid, float(result), d)
-        # Learning:
-        if self._epsilon &gt; 0.0 and len(self._buffer) &gt;= c['learning_starts'] :
-            self.learn()
-            # Update the game counter and synchronize the target network:
-            self._gameId+= 1
-            if self._gameId % c['target_update'] == 0 :
-                self._targetNet.load_state_dict( self._policyNet.state_dict() )
         self._results.append( result )
 </code></pre>
 <p>The <code>learning_starts</code> hyperparameter controls when learning begins: by default,
@@ -347,14 +341,16 @@ Here is the complete <code>learn</code> method:</p>
 <pre><code class="language-python">    # The learning step:
     def learn(self) :
         c= self._config
-        gamma= c['gamma']
-        for i in range( c['grad_steps'] ) :
+        # epsilon == 0.0 means evaluation: no learning.
+        if ( self._epsilon &gt; 0.0 and len(self._buffer) &gt;= c['learning_starts']
+                and self._steps % c['train_freq'] == 0 ) :
+            gamma= c['gamma']
             batch= random.sample( self._buffer, c['batch_size'] )
             states, actions, nextStates, valids, rewards, dones= zip(*batch)
             # Mask full columns in the next states (True when the game ended):
             valids= [ (torch.ones(7, dtype=torch.bool) if done else
-                       torch.tensor( [i in valid for i in range(7)] ))
-                      for valid, done in zip(valids, dones) ]
+                    torch.tensor( [j in valid for j in range(7)] ))
+                    for valid, done in zip(valids, dones) ]
             states= torch.stack( states )
             nextStates= torch.stack( nextStates )
             rewards= torch.tensor( rewards )
@@ -372,6 +368,10 @@ Here is the complete <code>learn</code> method:</p>
             loss.backward()
             torch.nn.utils.clip_grad_norm_( self._policyNet.parameters(), 1.0 )
             self._optimizer.step()
+            self._updates+= 1
+            # Synchronize the target network:
+            if self._updates % c['target_update'] == 0 :
+                self._targetNet.load_state_dict( self._policyNet.state_dict() )
 </code></pre>
 <p>Key points:</p>
 <ul>
