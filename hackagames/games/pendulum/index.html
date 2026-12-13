@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+      <link rel="shortcut icon" href="../../img/favicon.ico" />
+    <title>Pendulum - HackaGames</title>
+    <link rel="stylesheet" href="../../css/theme.css" />
+    <link rel="stylesheet" href="../../css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+        <link href="../../style.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "Pendulum";
+        var mkdocs_page_input_path = "games/pendulum.md";
+        var mkdocs_page_url = null;
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="../../js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href="../.." class="icon icon-home"> HackaGames
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+                <li class="toctree-l1"><a class="" href="../../..">ktorz <</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../..">Home</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">First-Steps</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../../hello/install/">Install</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../hello/first-bot/">First Bot</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../hello/multi-player/">Multiplayer</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Games</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../py421/">Py4.2.1</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../connect4/">Connect4</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../tictactoe/">TicTacToe</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Tuto: Policy</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../../policy/basic/">Basic Computation</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../policy/model-based/">Model Based</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../policy/llm-based/">LLM Based</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Tuto: Reinforcement Learning</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../../learning/qlearning/">Q-Learning</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../learning/decision-tree/">Decision Tree</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../learning/connect4-dqn/">Deep Q-Network</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../learning/reinforce/">Reinforce</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Under the hood</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../../hood/api/">Protocol API</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../hood/datatree/">DataTree</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../hood/newgame/">New Game</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../hood/testdriven/">Test-Driven</a>
+                  </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../..">HackaGames</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href="../.." class="icon icon-home" aria-label="Docs"></a></li>
+      <li class="breadcrumb-item active">Pendulum</li>
+    <li class="wy-breadcrumbs-aside">
+    </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="pendulum">Pendulum</h1>
+<p><strong>Pendulum</strong> is a <em>HackaGames</em> game, a one-player control game with a <strong>continuous state</strong> and a <strong>continuous action</strong>: a pendulum, fixed by one end, must be swung up and held at the top, with a torque too weak to lift it directly.</p>
+<h2 id="try-the-game">Try the game:</h2>
+<p><em>HackaGames</em> comes with a command to start and try the game with an interactive interface in a shell.</p>
+<pre><code class="language-sh">hacka-pendulum-play
+</code></pre>
+<p>Options: <code>-n</code> the number of games (default 1), <code>-s</code> a random seed to replay the same starts (default: no seed), and <code>-w</code> to watch the reference bot play instead of playing yourself.</p>
+<p>At each step, the player gives one action: a <strong>torque</strong>, which is any number between <code>-2</code> and <code>2</code> (a larger value is cut to <code>2</code> or <code>-2</code>). A positive torque pushes the pendulum clockwise on the screen. The game stops after 200 steps.</p>
+<p>In the shell, type a number, or press <code>Enter</code> for no torque, <code>-</code> for the minimum torque, <code>+</code> for the maximum torque, and <code>q</code> to quit.</p>
+<p>Example of the game at some point:</p>
+<pre><code class="language-txt">┌─────────────────────┐
+│          ▀          │
+│                     │
+│                     │
+│                     │
+│                     │
+│          ▀▄         │
+│            ▀▄       │
+│              ███    │
+│              ▀▀▀    │
+│                     │
+│                     │
+└─────────────────────┘
+Step: 4/200    | Angle: +2.40 rad    | Speed: +3.64 rad/s
+Torque: +0.00  | Reward: -5.84       | Score: -18.3
+Torque in [-2.0, 2.0] (Enter: 0, '-' or '+': maximum, 'q': quit):
+</code></pre>
+<p>The pivot is in the middle of the picture, and the pendulum ends with a mass of 3×3 pixels. The single pixel at the top of the picture shows where to bring the pendulum.</p>
+<h2 id="the-rules">The rules:</h2>
+<p><strong>State.</strong> The pendulum is described by its <em>angle</em> (in radians) and its <em>speed</em> (in radians per second). The angle is <code>0</code> when the pendulum is straight up, it is kept in <code>[-π, π)</code>, and it increases clockwise. A game starts with an angle chosen between <code>-π</code> and <code>π</code>, and a speed chosen between <code>-1</code> and <code>1</code>. The speed is cut to <code>[-8, 8]</code>.</p>
+<p><strong>Transition.</strong> At each step of 0.05 seconds, with a gravity of 10, a mass of 1 and a length of 1:</p>
+<pre><code class="language-txt">speed'= speed + ( 15 * sin(angle) + 3 * torque ) * 0.05
+angle'= angle + speed' * 0.05
+</code></pre>
+<p>Gravity is stronger than the largest torque as soon as <code>15 * abs(sin(angle))</code> is larger than <code>3 * 2</code>, that is when the pendulum is between 0.41 and 2.73 radians away from the top. So it cannot be lifted at once from the bottom: it has to be swung back and forth.</p>
+<p><strong>Reward.</strong> At each step, the reward is <code>-( angle² + 0.1 * speed² + 0.001 * torque² )</code>, computed on the state before the step. It is <code>0</code> at best: straight, still and without torque. The score of a game is the sum of the rewards of the 200 steps, so it is always negative or null. A bot choosing a random torque gets about <code>-1230</code> on average, and a good controller about <code>-150</code>.</p>
+<h2 id="what-a-player-receives">What a player receives:</h2>
+<p>The game uses the <em>hacka</em> <code>DataTree</code> to talk to the players. The numbers of a <code>DataTree</code> are the <em>digits</em> (integers) and the <em>values</em> (decimal numbers, stored as 32-bit floats). In the following, <code>digit(1)</code> is the first digit and <code>value(1)</code> is the first value.</p>
+<ul>
+<li><code>wakeUp</code>, the game configuration <code>gameConf</code>: the label is <code>Pendulum</code>, <code>digit(1)</code> is the number of steps (200), and <code>value(1)</code> is the maximum torque (2).</li>
+<li><code>perceive</code>, the game state <code>gameState</code>: the label is <code>Pendulum</code>, <code>digit(1)</code> is the number of steps already played, and the values are <code>value(1)</code> the angle, <code>value(2)</code> the speed, <code>value(3)</code> the reward of the last step and <code>value(4)</code> the score so far.</li>
+<li><code>decide</code>, the action: a <code>DataTree</code> where <code>value(1)</code> is the torque. Without any value, the torque is <code>0</code>.</li>
+</ul>
+<p>The label of the action does not matter: the action is a number, and not a label as in <em>Connect4</em>. Do not type the action with the generic <code>hacka.PlayerShell</code>, its parser cannot read a negative number. Use the <code>PlayerShell</code> of the <em>Pendulum</em> package.</p>
+<h2 id="try-the-game-with-a-script">Try the game with a script:</h2>
+<p>It is also possible to edit and execute a short script launching a game with the interactive shell-interface.</p>
+<pre><code class="language-python">from hackagames.pendulum import GameMaster
+from hackagames.pendulum.shell import PlayerShell
+
+gameMaster= GameMaster()
+gameMaster.launchLocal( [PlayerShell()], 1 )
+</code></pre>
+<p>The shell can also draw the game of a bot, like the reference bot of the package:</p>
+<pre><code class="language-python">from hackagames.pendulum import GameMaster
+from hackagames.pendulum.shell import PlayerShell
+from hackagames.pendulum.refBot import Bot
+
+gameMaster= GameMaster( horizon= 200, seed= 4 )
+gameMaster.launchLocal( [PlayerShell( Bot() )], 1 )
+</code></pre>
+<p>The game is played locally only: there is no <code>launch</code> command for <em>Pendulum</em> yet.</p>
+<h2 id="initialize-a-bot">Initialize a Bot</h2>
+<p>If you are implementing your first bot, please follow the <a href="../../hello/first-bot">first bot</a> tutorial on <em>Py421</em> game.</p>
+<p>The <code>wakeUp</code> method informs on the maximum torque. The <code>perceive</code> method gives the angle and the speed of the pendulum. Both are enough to decide: the next state only depends on the current angle, the current speed and the torque.</p>
+<p>A minimal random <em>Bot</em> can be implemented in a few lines:</p>
+<pre><code class="language-python">import hacka as hk
+import random
+
+class MyBot( hk.Player ) :
+
+    def __init__(self) :
+        super().__init__()
+        self.maxTorque= 2.0
+        self.angle= 0.0
+        self.speed= 0.0
+        self.results= []
+
+    # Player interface:
+    def wakeUp(self, playerId, numberOfPlayers, gameConf) :
+        assert( gameConf.label() == 'Pendulum' )
+        self.maxTorque= gameConf.value(1)
+
+    def perceive(self, gameState) :
+        self.angle= gameState.value(1)
+        self.speed= gameState.value(2)
+
+    def decide(self) :
+        torque= random.uniform( -self.maxTorque, self.maxTorque )
+        return hk.DataTree( 'torque', [], [torque] )
+
+    def sleep(self, result) :
+        self.results.append( result )
+</code></pre>
+<p>And can be tested by replacing the <em>PlayerShell</em> in the launch script. The number of games can be increased, and <code>launchLocal</code> returns the score of each game:</p>
+<pre><code class="language-python">gameMaster= GameMaster()
+scores= gameMaster.launchLocal( [MyBot()], 1000 )[0]
+print( sum(scores) / len(scores) )
+</code></pre>
+<p>At this point, the average score is about <code>-1230</code>: a random torque shakes the pendulum but does not control it.</p>
+<h2 id="customize-your-bot">Customize your Bot:</h2>
+<p>You can use the angle and the speed to select the torque. Some useful remarks:</p>
+<ul>
+<li>The angle jumps from <code>π</code> to <code>-π</code> when the pendulum passes at the bottom. If your bot is a neural network, give it <code>cos(angle)</code> and <code>sin(angle)</code> instead of the angle: they are the same for the same position.</li>
+<li>The energy of the pendulum is <code>speed² / 6 + 5 * cos(angle)</code>. It is <code>5</code> when the pendulum is straight up and still, and <code>-5</code> when it hangs still. At each step, the torque changes it by about <code>torque * speed * 0.05</code>: pushing in the direction of the movement adds energy, pushing against it removes energy.</li>
+<li>Near the top, a torque against the angle and against the speed, like <code>-( 8 * angle + 2 * speed )</code>, holds the pendulum, but only if it is already near the top.</li>
+</ul>
+<h2 id="simple-bot">Simple Bot</h2>
+<p>This bot does the two things in turn: far from the top, it adds energy to the pendulum until it reaches the energy of the top, and close to the top, it catches the pendulum with a torque against the angle and the speed.</p>
+<pre><code class="language-python">import math
+
+class SimpleBot( hk.Player ) :
+
+    def __init__(self) :
+        super().__init__()
+        self._maxTorque= 2.0
+        self._angle= 0.0
+        self._speed= 0.0
+
+    # Player interface:
+    def wakeUp(self, playerId, numberOfPlayers, gameConf) :
+        self._maxTorque= gameConf.value(1)
+
+    def perceive(self, gameState) :
+        self._angle= gameState.value(1)
+        self._speed= gameState.value(2)
+
+    def decide(self) :
+        if abs( self._angle ) &lt; 0.35 and abs( self._speed ) &lt; 3 :
+            # 1. Close to the top: catch the pendulum.
+            torque= -( 8*self._angle + 2*self._speed )
+        else :
+            # 2. Otherwise: add energy, by pushing in the direction of the movement.
+            energy= self._speed**2 / 6 + 5*math.cos( self._angle )
+            direction= self._speed if abs( self._speed ) &gt; 0.01 else -math.sin( self._angle )
+            torque= 10 * ( 5 - energy ) * direction
+        torque= max( -self._maxTorque, min( self._maxTorque, torque ) )
+        return hk.DataTree( 'torque', [], [torque] )
+</code></pre>
+<p>It gets about <code>-150</code> on average. It is the bot of the <code>hackagames.pendulum.refBot</code> module.</p>
+<h2 id="to-go-further">To go further:</h2>
+<p>The source code is provided on <a href="https://github.com/ktorz-net/hackagames/tree/master/src/hackagames/pendulum">github.com</a>.</p>
+<p><em>Pendulum</em> is a simple game to try methods learning a continuous action, like <em>DDPG</em>, <em>TD3</em> or <em>SAC</em>. In a training loop, it is simpler to use the engine of the game directly, without the <code>wakeUp</code>, <code>perceive</code> and <code>decide</code> messages:</p>
+<pre><code class="language-python">from hackagames.pendulum.engine import EnginePendulum
+
+engine= EnginePendulum( 200, seed= 0 )
+engine.initialize()
+total= 0.0
+while not engine.isEnded() :
+    total+= engine.step( 0.5 )
+print( total )
+</code></pre>
+<p>The state is given by <code>engine.stateDico()</code>, a dictionary with the step <code>"T"</code>, the angle <code>"theta"</code> and the speed <code>"speed"</code>. A game always stops after 200 steps, whatever the state: this end is a time limit and not a final state of the pendulum. A learning method should not consider the last step as a terminal state, with no future.</p>
+              
+            </div>
+          </div><footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+    
+    
+  </span>
+</div>
+    <script src="../../js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = "../..";</script>
+    <script src="../../js/theme_extra.js"></script>
+    <script src="../../js/theme.js"></script>
+      <script src="../../javascripts/mathjax.js"></script>
+      <script src="https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js"></script>
+      <script src="../../search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>

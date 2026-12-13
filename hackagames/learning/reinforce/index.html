@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+      <link rel="shortcut icon" href="../../img/favicon.ico" />
+    <title>Reinforce - HackaGames</title>
+    <link rel="stylesheet" href="../../css/theme.css" />
+    <link rel="stylesheet" href="../../css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+        <link href="../../style.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "Reinforce";
+        var mkdocs_page_input_path = "learning/reinforce.md";
+        var mkdocs_page_url = null;
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="../../js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href="../.." class="icon icon-home"> HackaGames
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+                <li class="toctree-l1"><a class="" href="../../..">ktorz <</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../..">Home</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">First-Steps</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../../hello/install/">Install</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../hello/first-bot/">First Bot</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../hello/multi-player/">Multiplayer</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Games</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../../games/py421/">Py4.2.1</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../games/connect4/">Connect4</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../games/tictactoe/">TicTacToe</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Tuto: Policy</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../../policy/basic/">Basic Computation</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../policy/model-based/">Model Based</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../policy/llm-based/">LLM Based</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Tuto: Reinforcement Learning</span></p>
+              <ul class="current">
+                  <li class="toctree-l1"><a class="reference internal" href="../qlearning/">Q-Learning</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../decision-tree/">Decision Tree</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../connect4-dqn/">Deep Q-Network</a>
+                  </li>
+                  <li class="toctree-l1 current"><a class="reference internal current" href="#">Reinforce</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Under the hood</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../../hood/api/">Protocol API</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../hood/datatree/">DataTree</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../hood/newgame/">New Game</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../hood/testdriven/">Test-Driven</a>
+                  </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../..">HackaGames</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href="../.." class="icon icon-home" aria-label="Docs"></a></li>
+          <li class="breadcrumb-item">Tuto: Reinforcement Learning</li>
+      <li class="breadcrumb-item active">Reinforce</li>
+    <li class="wy-breadcrumbs-aside">
+    </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="deep-reinforcement-learning-reinforce-on-pendulum">Deep Reinforcement Learning: REINFORCE on Pendulum</h1>
+<p>This tutorial trains a <strong>Deep Reinforcement Learning</strong> agent to control
+<a href="../../games/pendulum/"><em>Pendulum</em></a> with a <strong>policy-gradient</strong> method:
+<em>REINFORCE</em> (<a href="https://en.wikipedia.org/wiki/Policy_gradient_method">cf. Wikipedia</a>).
+<em>Pendulum</em> is a game with a <strong>continuous state</strong> (the angle and the speed of a
+pendulum) and a <strong>continuous action</strong> (a torque, any number between <span class="arithmatex">\(-2\)</span> and
+<span class="arithmatex">\(2\)</span>). In the <a href="./dqn.md">DQN</a> tutorial, the agent gives a value to each action
+and plays the best one: it needs a list of actions to compare. A torque has no
+list. Here, <strong>a neural network gives the mean of a Gaussian distribution</strong> and
+the agent <em>draws</em> its torque in it. We adjust the network so that the torques of
+good steps become more probable and the torques of bad steps less probable.</p>
+<p>Prerequisites:</p>
+<ul>
+<li>Complete the <a href="../../hello/first-bot/">first bot</a> tutorial and be familiar with
+  the <a href="../../games/pendulum/"><em>Pendulum</em></a> game.</li>
+<li>Install the <code>torch</code> (PyTorch), <code>numpy</code> and <code>matplotlib</code> Python libraries:
+  <code>pip install torch numpy matplotlib</code></li>
+</ul>
+<p>The same method is applied to a game with a list of actions in the
+<a href="./">REINFORCE on Connect4</a> tutorial. It is not required to follow
+this one.</p>
+<h2 id="the-learning-problem">The Learning Problem</h2>
+<p>The problem is modeled as an MDP:</p>
+<ul>
+<li><strong>The states:</strong> the angle and the speed of the pendulum, two continuous
+  numbers. The angle jumps from <span class="arithmatex">\(\pi\)</span> to <span class="arithmatex">\(-\pi\)</span> when the pendulum passes at the
+  bottom: the network receives <span class="arithmatex">\(\cos(\mathit{angle})\)</span> and
+  <span class="arithmatex">\(\sin(\mathit{angle})\)</span> instead, which are the same for the same position. The
+  speed is divided by <span class="arithmatex">\(8\)</span>, its maximum.</li>
+<li><strong>The actions:</strong> a torque, any real number in <span class="arithmatex">\([-2, 2]\)</span> (the game cuts a
+  larger number). There is no list of actions, and no action to mask.</li>
+<li><strong>The rewards:</strong> given <strong>at every step</strong>:
+  <span class="arithmatex">\(-(\mathit{angle}^2 + 0.1\,\mathit{speed}^2 + 0.001\,\mathit{torque}^2)\)</span>. It
+  is <span class="arithmatex">\(0\)</span> at best (straight, still, and without torque) and negative otherwise.
+  The reward of the last step is <code>value(3)</code> of the <em>next</em> state sent by
+  <code>perceive</code>. Do not mix it up with the <code>result</code> of <code>sleep</code>: it is the
+  <strong>score</strong> of the game, the sum of the 200 rewards.</li>
+<li><strong>A game</strong> is a learning <em>episode</em> of 200 steps. It stops after 200 steps
+  whatever the state of the pendulum: it is a time limit, not a final state.</li>
+</ul>
+<h2 id="a-policy-for-a-continuous-action">A Policy for a Continuous Action</h2>
+<p>The network gives the <strong>mean</strong> <span class="arithmatex">\(\mu_\theta(s)\)</span> of a Gaussian distribution. Its
+standard deviation <span class="arithmatex">\(\sigma\)</span> is not computed from the state: it is a single
+number learned with the weights, stored as <span class="arithmatex">\(\log \sigma\)</span> so that <span class="arithmatex">\(\sigma\)</span> stays
+positive. At each step, the agent draws its torque:</p>
+<div class="arithmatex">\[ a \sim \mathcal{N}\big(\mu_\theta(s),\ \sigma^2\big) \]</div>
+<p>The "probability" of the torque drawn is its <em>density</em>
+<span class="arithmatex">\(\pi_\theta(a \mid s)\)</span>. <strong>Raising</strong> <span class="arithmatex">\(\log \pi_\theta(a \mid s)\)</span> moves the mean
+<em>towards</em> the torque drawn, and <strong>lowering</strong> it moves the mean <em>away</em> from it.
+This is what the learning will do: raise it for the good steps, lower it for the
+bad ones.</p>
+<p>At the beginning, <span class="arithmatex">\(\sigma = 1\)</span> and the mean is close to <span class="arithmatex">\(0\)</span>: the agent draws
+torques around <span class="arithmatex">\(0\)</span>, which is close to a random player. A large <span class="arithmatex">\(\sigma\)</span> means
+that the agent explores a lot. An <em>entropy bonus</em> in the loss keeps <span class="arithmatex">\(\sigma\)</span> from
+shrinking too fast. Note that the agent records the torque it <em>drew</em>, not the
+torque cut by the game.</p>
+<h2 id="the-policy-gradient">The Policy Gradient</h2>
+<p>At the end of a game, the agent computes the <strong>return</strong> <span class="arithmatex">\(G_t\)</span> of each step <span class="arithmatex">\(t\)</span>:
+the sum of the rewards that follow it, each discounted by <span class="arithmatex">\(\gamma\)</span> per step.
+It is computed backward from the last step of the game:</p>
+<div class="arithmatex">\[ G_t = r_t + \gamma\, G_{t+1} \]</div>
+<p>The discount <span class="arithmatex">\(\gamma\)</span> sets how far the agent looks: with <span class="arithmatex">\(\gamma = 0.98\)</span>, it
+looks about 50 steps ahead, which is the time of a swing of the pendulum. Then
+it minimizes, on the steps of a few games:</p>
+<div class="arithmatex">\[ \mathit{loss} = -\,\frac{1}{N} \sum_{t} w_t \times \log \pi_\theta(a_t \mid s_t) \;-\; \beta \times \mathit{H}(\pi_\theta) \]</div>
+<p>where <span class="arithmatex">\(w_t\)</span> is the <strong>weight</strong> of the step <span class="arithmatex">\(t\)</span> and <span class="arithmatex">\(\mathit{H}\)</span> is the entropy
+bonus. A step with a positive weight becomes more probable, a step with a
+negative weight becomes less probable.</p>
+<p><strong>What weight?</strong> The simplest choice is the return <span class="arithmatex">\(G_t\)</span>. But here, all the
+rewards are negative, so all the returns are too: with these weights, every
+torque drawn is pushed <em>down</em>, and only the size of the push tells the good steps
+from the bad ones. The agent can hardly learn.</p>
+<p>The solution is to subtract a <strong>baseline</strong> <span class="arithmatex">\(b\)</span> from the return:
+<span class="arithmatex">\(w_t = G_t - b\)</span>. We use the <strong>value</strong> <span class="arithmatex">\(V(s_t)\)</span> as the baseline: the return
+expected from the state <span class="arithmatex">\(s_t\)</span>, predicted by a second neural network. The weight
+<span class="arithmatex">\(G_t - V(s_t)\)</span> tells how much better or worse than expected the step turned
+out: about half of the steps are pushed up, and the other half down.</p>
+<p>The value network learns by regression: its output moves towards the returns
+actually obtained. Its input contains the <strong>fraction of the game already
+played</strong>: the game stops after 200 steps, so the same position is worth less at
+the end of a game than at the beginning. The policy does not need it: the torque
+to apply at a given angle and speed is the same at any time.</p>
+<p>Finally, the weights are divided by their standard deviation, and the rewards are
+first multiplied by a small number (<code>reward_scale</code>): the size of a learning step
+does not depend on the unit of the rewards.</p>
+<p>The baseline is not used when the agent plays: it only reduces the noise of the
+learning. Three choices are available, to compare them: <code>'none'</code> (the weight is
+the return), <code>'mean'</code> (the baseline is the average return of the batch) and
+<code>'value'</code> (the value network).</p>
+<h2 id="ingredients">Ingredients</h2>
+<p>The tutorial is organized into three Python files (as in the
+<a href="./dqn.md">DQN</a> tutorial):</p>
+<ul>
+<li><code>pendreinforcebot.py</code>: the <code>PolicyNetwork</code> and <code>ValueNetwork</code> classes, the
+  <code>encode</code> function, and the <code>ReinforceBot</code> class.</li>
+<li><code>pendreinforce-launch.py</code>: the script to launch and monitor the training.</li>
+<li><code>pendreinforce-watch.py</code>: the script to watch the trained bot play.</li>
+</ul>
+<h2 id="the-two-networks">The Two Networks</h2>
+<p>The <code>PolicyNetwork</code> class is defined in <code>pendreinforcebot.py</code>. It takes the
+three numbers <span class="arithmatex">\((\cos, \sin, \mathit{speed}/8)\)</span> and gives <strong>one number</strong>, the
+mean torque <span class="arithmatex">\(\mu_\theta(s)\)</span>. The learned <span class="arithmatex">\(\log \sigma\)</span> is a parameter of the
+module, so the optimizer finds it with the weights.</p>
+<pre><code class="language-python">import math
+import random
+
+import numpy as np
+import torch
+import torch.nn as nn
+
+import hacka as hk
+
+class PolicyNetwork( nn.Module ):
+    &quot;&quot;&quot;Map an encoded state to a Gaussian distribution of the torque:
+    the network gives the mean, the standard deviation is a learned number.&quot;&quot;&quot;
+
+    def __init__(self, hidden= 64) :
+        super().__init__()
+        self._layers= nn.Sequential(
+            nn.Linear( 3, hidden ), nn.Tanh(),
+            nn.Linear( hidden, hidden ), nn.Tanh(),
+            nn.Linear( hidden, 1 )
+        )
+        self.logStd= nn.Parameter( torch.zeros(1) )
+
+    def forward(self, state) :
+        # The policy only looks at (cos, sin, speed): the first 3 values of the encoded state.
+        return self._layers( state[..., :3] ).squeeze(-1)
+
+    def distribution(self, state) :
+        return torch.distributions.Normal( self( state ), self.logStd.exp() )
+</code></pre>
+<p>The activation is <code>Tanh</code>, a smooth function and a common choice for the mean of
+a continuous action.</p>
+<p>The <code>ValueNetwork</code> has the same shape, with <strong>four</strong> inputs, and gives the value
+of the state:</p>
+<pre><code class="language-python">class ValueNetwork( nn.Module ):
+    &quot;&quot;&quot;Map an encoded state to its _value_: the return expected from this state.&quot;&quot;&quot;
+
+    def __init__(self, hidden= 64) :
+        super().__init__()
+        self._layers= nn.Sequential(
+            nn.Linear( 4, hidden ), nn.Tanh(),
+            nn.Linear( hidden, hidden ), nn.Tanh(),
+            nn.Linear( hidden, 1 )
+        )
+
+    def forward(self, state) :
+        return self._layers( state ).squeeze(-1)
+</code></pre>
+<h2 id="the-state-encoding">The State Encoding</h2>
+<p>The <code>encode</code> function is also defined in <code>pendreinforcebot.py</code>. It converts the
+perceived state into <strong>four</strong> numbers: <span class="arithmatex">\(\cos(\mathit{angle})\)</span>,
+<span class="arithmatex">\(\sin(\mathit{angle})\)</span>, <span class="arithmatex">\(\mathit{speed}/8\)</span>, and the fraction of the game already
+played (the first digit of the state is the number of steps played). The policy
+network only reads the first three, the value network reads the four.</p>
+<pre><code class="language-python">def encode( gameState, horizon= 200 ) :
+    &quot;&quot;&quot;Encode the perceived state as 4 numbers: cos(angle), sin(angle), speed / 8 and
+    the fraction of the game already played.&quot;&quot;&quot;
+    angle, speed= gameState.value(1), gameState.value(2)
+    return np.array( [ math.cos(angle), math.sin(angle), speed / 8, gameState.digit(1) / horizon ],
+                     dtype= np.float32 )
+</code></pre>
+<p>It returns a numpy array, not a tensor: the next section explains why.</p>
+<h2 id="the-reinforcebot-class-experience-and-decisions">The ReinforceBot Class: Experience and Decisions</h2>
+<p>The <code>ReinforceBot</code> class is also defined in <code>pendreinforcebot.py</code>. Like any
+<em>HackaGames</em> bot, it extends <code>hk.Player</code>. Define the bot and initialize its
+attributes in the <code>__init__()</code> constructor:</p>
+<pre><code class="language-python">class ReinforceBot( hk.Player ):
+
+    def __init__(self, config= None, networkFile= None) :
+        super().__init__()
+        self._config= dict( CONFIG )
+        if config :
+            self._config.update( config )
+        c= self._config
+        # The policy network:
+        self._policyNet= PolicyNetwork( c['hidden'] )
+        self._optimizer= torch.optim.Adam( self._policyNet.parameters(), lr= c['lr'] )
+        # The value network (used by the 'value' baseline only):
+        self._valueNet= ValueNetwork( c['hidden'] )
+        self._valueOptimizer= torch.optim.Adam( self._valueNet.parameters(), lr= c['critic_lr'] )
+        # Experience: the steps of the games waiting for the next gradient descent,
+        # as (state, torque, return):
+        self._batch= []
+        self._batchGames= 0
+        self._episode= []    # the current game, as [state, torque, reward]
+        # Bot and learning statuses:
+        self._horizon= 200
+        self._state= None
+        self._learning= True
+        self._updates= 0
+        self._results= []
+        self._stds= []
+        if networkFile :
+            self._policyNet.load_state_dict( torch.load( networkFile ) )
+        self._syncPolicy()
+
+    # Game status / evaluation:
+    def results(self) :
+        return self._results
+
+    def stds(self) :
+        return self._stds
+
+    # Learning (True) or evaluation (False: play the mean torque, never learn):
+    def setLearning(self, value):
+        self._learning= value
+        return self
+</code></pre>
+<p>Key points:</p>
+<ul>
+<li><strong>No experience replay and no target network:</strong> <code>_batch</code> holds only the steps
+  of the games played since the last gradient descent, and it is emptied after
+  it.</li>
+<li>The <code>_episode</code> list records, for each step of the current game, the encoded
+  state, the torque drawn, and the reward of this step (known one step later).</li>
+<li><code>stds()</code> gives the standard deviation <span class="arithmatex">\(\sigma\)</span> after each descent.</li>
+</ul>
+<p><strong>Playing without PyTorch.</strong> The bot plays one state at a time, 200 steps per
+game, for thousands of games. For such a small network, the fixed cost of each
+PyTorch call is larger than the computation itself, and it dominates the time
+of a game. So the bot keeps a <strong>copy of the weights in numpy arrays</strong> to play,
+and uses PyTorch only to learn. <code>_syncPolicy</code> makes the copy (the <code>.copy()</code> is
+needed because the optimizer changes the weights in place), and <code>_mean</code>
+computes the output of the network by hand: two layers with a <code>tanh</code>, and a last
+linear layer. The copy is refreshed at the end of the constructor, and after
+each gradient descent.</p>
+<pre><code class="language-python">    # The bot plays with a numpy copy of the weights of the policy network (much faster
+    # than calling PyTorch at each step). The copy is refreshed after each gradient descent:
+    def _syncPolicy(self) :
+        layers= self._policyNet._layers
+        self._w= [ layers[i].weight.detach().numpy().copy() for i in (0, 2, 4) ]
+        self._b= [ layers[i].bias.detach().numpy().copy() for i in (0, 2, 4) ]
+        self._std= math.exp( self._policyNet.logStd.item() )
+
+    # The mean torque of the policy network, computed by hand:
+    def _mean(self, state) :
+        h= np.tanh( self._w[0] @ state[:3] + self._b[0] )
+        h= np.tanh( self._w[1] @ h + self._b[1] )
+        return ( self._w[2] @ h + self._b[2] ).item()
+</code></pre>
+<p>The <code>wakeUp</code> method reads the number of steps of a game, and <code>perceive</code> closes
+the reward of the previous step before encoding the new state:</p>
+<pre><code class="language-python">    # Player interface:
+    def wakeUp(self, playerId, numberOfPlayers, gameConf) :
+        self._horizon= gameConf.digit(1)
+        self._episode= []
+
+    def perceive(self, gameState) :
+        # The reward of the last step comes with the new state (the last one with the final state):
+        if self._episode :
+            self._episode[-1][2]= gameState.value(3)
+        self._state= encode( gameState, self._horizon )
+</code></pre>
+<p>The game master calls <code>perceive</code> one last time with the final state, and then
+calls <code>sleep</code>: this last call gives the reward of the 200th step.</p>
+<p>The <code>decide</code> method draws the torque in the Gaussian distribution of the policy.
+In evaluation mode (<code>setLearning( False )</code>), the agent plays the <strong>mean torque</strong>
+instead: it measures the policy, not the random drawing.</p>
+<pre><code class="language-python">    def decide(self) :
+        mean= self._mean( self._state )
+        if self._learning :
+            # Draw the torque in the Gaussian (the game cuts it to [-2, 2]):
+            torque= random.gauss( mean, self._std )
+            self._episode.append( [self._state, torque, 0.0] )
+        else :
+            torque= mean
+        return hk.DataTree( 'torque', [], [torque] )
+</code></pre>
+<p>The action is a <code>DataTree</code> whose first <strong>value</strong> is the torque (the label does
+not matter).</p>
+<p>Finally, the <code>sleep</code> method computes the return of each step of the game, from
+the last step to the first, and stores the steps in the batch. After
+<code>games_per_update</code> games, it triggers the learning step:</p>
+<pre><code class="language-python">    def sleep(self, result) :
+        self._results.append( result )
+        if self._learning :
+            # The return of a step: its reward plus the discounted return of the next step,
+            # computed from the end of the game.
+            c= self._config
+            future= 0.0
+            returns= []
+            for state, torque, reward in reversed( self._episode ) :
+                future= reward * c['reward_scale'] + c['gamma'] * future
+                returns.append( future )
+            returns.reverse()
+            for (state, torque, reward), ret in zip( self._episode, returns ) :
+                self._batch.append( (state, torque, ret) )
+            self._batchGames+= 1
+            if self._batchGames &gt;= c['games_per_update'] :
+                self.learn()
+</code></pre>
+<p>Here <code>result</code> is only recorded (it is the score of the game). The returns are
+computed from the rewards. As the end of the game is a time limit, the last
+step is <em>not</em> a final state "with no future": REINFORCE does not need to know,
+because it simply adds up the rewards until the end.</p>
+<h2 id="the-learning-step">The Learning Step</h2>
+<p>Every <code>games_per_update</code> games, the agent performs <strong>one</strong> gradient descent on
+all the steps of these games. For each step, it computes the density that the
+<em>current</em> network gives to the torque actually drawn, and minimizes the loss
+above. The weights are the returns minus the baseline of the configuration:</p>
+<pre><code class="language-python">    # The learning step (one gradient descent on the games of the batch):
+    def learn(self) :
+        c= self._config
+        states, torques, returns= zip( *self._batch )
+        states= torch.from_numpy( np.stack( states ) )
+        torques= torch.tensor( torques )
+        returns= torch.tensor( returns )
+        # The probability density of each torque played:
+        dist= self._policyNet.distribution( states )
+        logProbs= dist.log_prob( torques )
+        entropy= dist.entropy().mean()
+        # The weight of each step: its return, minus a baseline.
+        weights= returns
+        if c['baseline'] == 'mean' :
+            weights= returns - returns.mean()
+        elif c['baseline'] == 'value' :
+            values= self._valueNet( states )
+            weights= returns - values.detach()
+            weights= weights - weights.mean()
+            # The value network learns to predict the return (a regression):
+            valueLoss= nn.functional.mse_loss( values, returns )
+            self._valueOptimizer.zero_grad()
+            valueLoss.backward()
+            self._valueOptimizer.step()
+        # The weights are scaled: their standard deviation is 1, whatever the rewards.
+        weights= weights / ( weights.std() + 1e-8 )
+        # The loss: raise log pi(a|s) for the steps with a positive weight,
+        # lower it for the others, and keep a bonus for a high entropy.
+        loss= -( logProbs * weights ).mean() - c['entropy'] * entropy
+        # Gradient descent:
+        self._optimizer.zero_grad()
+        loss.backward()
+        torch.nn.utils.clip_grad_norm_( self._policyNet.parameters(), 1.0 )
+        self._optimizer.step()
+        self._updates+= 1
+        self._stds.append( self._policyNet.logStd.exp().item() )
+        self._syncPolicy()
+        # The games are used once: empty the batch.
+        self._batch= []
+        self._batchGames= 0
+</code></pre>
+<p>Key points:</p>
+<ul>
+<li>The network is used in <code>decide</code> <em>without</em> gradient, and <strong>recomputed on the
+  whole batch</strong> in <code>learn</code>. All the games of a batch were played with the same
+  policy: this is what makes the update valid, and why the batch is emptied
+  afterwards.</li>
+<li><code>values.detach()</code> makes the baseline a plain number for the policy: without
+  it, the policy loss would also move the value network, which would learn to
+  lower its predictions to make the weights larger, instead of predicting the
+  returns.</li>
+<li>The value network is not used to build the returns: this is still REINFORCE,
+  with a baseline.</li>
+</ul>
+<h2 id="the-configuration">The Configuration</h2>
+<p>All the tunable parameters are grouped in the <code>CONFIG</code> dictionary at the top of
+the <code>pendreinforcebot.py</code> file:</p>
+<pre><code class="language-python">CONFIG= {
+    # Learning dynamics:
+    'gamma'           : 0.98,   # discount factor of future rewards
+    'lr'              : 3e-3,   # Adam learning rate of the policy
+    'games_per_update': 16,     # games played between two gradient descents
+    'entropy'         : 0.01,   # weight of the entropy bonus (exploration)
+    'baseline'        : 'value',# what is subtracted from the returns: 'none', 'mean' or 'value'
+    'critic_lr'       : 1e-2,   # Adam learning rate of the value network
+    # Rewards:
+    'reward_scale'    : 0.01,   # the rewards are multiplied by this number before learning
+    # Networks:
+    'hidden'          : 64,     # size of the hidden layers
+}
+</code></pre>
+<p>Here are some hints for tuning the training. They come from a few trials on
+this game, not from a systematic search:</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>When to tune it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>lr</code></td>
+<td>If the policy collapses early or the results oscillate, decrease it. If learning is too slow, increase it. Adjust it by factors of two.</td>
+</tr>
+<tr>
+<td><code>games_per_update</code></td>
+<td>The gradient is noisy because it is computed from a few games: if learning is unstable, increase it (the cost is fewer descents for the same number of games). If learning is too slow, decrease it.</td>
+</tr>
+<tr>
+<td><code>entropy</code></td>
+<td>Watch <code>bot.stds()</code>. If <span class="arithmatex">\(\sigma\)</span> drops very early, long before the results improve, the agent stops exploring: increase it. If <span class="arithmatex">\(\sigma\)</span> keeps growing while the results do not improve, decrease it.</td>
+</tr>
+<tr>
+<td><code>gamma</code></td>
+<td><span class="arithmatex">\(0.98\)</span> looks about 50 steps ahead. A value too close to <span class="arithmatex">\(1\)</span> adds the noise of many steps to each return. A value too low makes the agent short-sighted: the swing-up only pays after several swings.</td>
+</tr>
+<tr>
+<td><code>critic_lr</code></td>
+<td>Used by the <code>'value'</code> baseline only. If the value network is too slow to follow the policy, increase it.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="launch-the-training">Launch the Training</h2>
+<p>The launch script (<code>pendreinforce-launch.py</code>) instantiates the game master and
+the <em>REINFORCE</em> bot, trains it in five phases of 3200 games, and measures the
+<strong>frozen</strong> policy (the mean torque, no learning) after each phase on 300 games
+that always start the same way (a game master with a fixed seed):</p>
+<pre><code class="language-python">import sys
+import random
+import torch
+import matplotlib.pyplot as plt
+
+from hackagames.pendulum import GameMaster
+from pendreinforcebot import ReinforceBot
+
+# The random seed and the baseline can be given on the command line:
+#   python3 pendreinforce-launch.py 3 mean
+seed= int( sys.argv[1] ) if len(sys.argv) &gt; 1 else 0
+config= { 'baseline': sys.argv[2] } if len(sys.argv) &gt; 2 else {}
+torch.manual_seed( seed )
+random.seed( seed )
+
+# Instantiate the game master and a learning bot:
+gameMaster= GameMaster( 200, seed )
+bot= ReinforceBot( config )
+
+def evaluate( bot ) :
+    &quot;&quot;&quot;The frozen policy (the mean torque, no learning), on 300 games always starting the same way.&quot;&quot;&quot;
+    bot.setLearning( False )
+    scores= GameMaster( 200, 12345 ).launchLocal( [bot], 300 )[0]
+    bot.setLearning( True )
+    return sum(scores) / len(scores)
+
+# Train for 5 x 3200 games, and evaluate after each phase:
+games= []
+frozen= []
+for phase in range(5) :
+    scores= gameMaster.launchLocal( [bot], 3200 )[0]
+    games.append( 3200 * (phase+1) )
+    frozen.append( evaluate( bot ) )
+    print( f&quot;{games[-1]} games: training score {sum(scores)/len(scores):.0f},&quot;
+           f&quot; frozen score {frozen[-1]:.0f}, std {bot.stds()[-1]:.2f}&quot; )
+
+# Save the learned weights:
+torch.save( bot._policyNet.state_dict(), 'pendulum-reinforce.pt' )
+
+# Plot the frozen score:
+plt.plot( games, frozen, marker= 'o' )
+plt.xlabel( 'games' )
+plt.ylabel( 'score of the frozen policy (300 games)' )
+plt.title( 'REINFORCE on Pendulum' )
+plt.show()
+</code></pre>
+<p><code>launchLocal</code> returns the list of the scores of each player — hence the <code>[0]</code>
+to focus on the bot. The score of a game is the sum of its 200 rewards: always
+negative, and as close to <span class="arithmatex">\(0\)</span> as the pendulum is held up. Two references to
+read it:</p>
+<ul>
+<li>a bot drawing a random torque scores about <span class="arithmatex">\(-1235\)</span> on these 300 test games;</li>
+<li>the reference bot of the package (<code>hackagames.pendulum.refBot</code>, written by
+  hand, without learning) scores about <span class="arithmatex">\(-155\)</span>.</li>
+</ul>
+<p>Run it, with an optional seed and an optional baseline:</p>
+<pre><code class="language-sh">python3 pendreinforce-launch.py
+python3 pendreinforce-launch.py 3 mean
+</code></pre>
+<p>The training plays 16 000 games of 200 steps: it takes a few minutes, depending
+on your computer. <code>launchLocal</code> prints its own messages between the lines of the
+script.</p>
+<h2 id="train-and-experiment-with-the-policy">Train and Experiment with the Policy</h2>
+<p>Here is the kind of output you get with <code>python3 pendreinforce-launch.py 0</code>
+(the numbers come from one run: yours will differ):</p>
+<pre><code class="language-txt">3200 games: training score -1132, frozen score -951, std 1.10
+6400 games: training score -710, frozen score -175, std 0.97
+9600 games: training score -178, frozen score -161, std 1.04
+12800 games: training score -177, frozen score -157, std 1.20
+16000 games: training score -156, frozen score -157, std 1.44
+</code></pre>
+<p>The frozen score goes from about <span class="arithmatex">\(-950\)</span> after 3200 games to <span class="arithmatex">\(-175\)</span> after 6400,
+close to the level of the reference bot (<span class="arithmatex">\(-155\)</span>), then stays there. Two other
+things to read in it:</p>
+<ul>
+<li>The training score (the torque is drawn, with the noise <span class="arithmatex">\(\sigma\)</span>) and the
+  frozen score (the mean torque) end up close. Watching the frozen score is
+  still the clean way to compare two runs, because it does not depend on the
+  drawing.</li>
+<li><span class="arithmatex">\(\sigma\)</span> does not decrease: with <span class="arithmatex">\(\beta = 0.01\)</span>, the entropy bonus keeps the
+  drawing wide. It is not a problem for the frozen score, which plays the mean.</li>
+</ul>
+<p><strong>A single run is not a result.</strong> The same code can give another curve on
+another computer, and some seeds stay around <span class="arithmatex">\(-900\)</span> for the whole training: they
+do not take off, which is not necessarily a bug. Run a few seeds
+(<code>python3 pendreinforce-launch.py 1</code>, <code>2</code>...) before concluding anything.</p>
+<p><strong>The baseline matters.</strong> Run <code>python3 pendreinforce-launch.py 0 none</code>: the
+weights are now the returns alone, and the frozen score does not improve, it
+stays at the level of a random torque:</p>
+<pre><code class="language-txt">3200 games: training score -1196, frozen score -1155, std 1.18
+6400 games: training score -1158, frozen score -1168, std 1.23
+9600 games: training score -1185, frozen score -1178, std 1.41
+12800 games: training score -1173, frozen score -1195, std 1.51
+16000 games: training score -1145, frozen score -1113, std 1.56
+</code></pre>
+<p>This is the problem of "The Policy Gradient": all the returns are negative, so
+every torque drawn is pushed down. The <code>'mean'</code> baseline is in between: it can
+bring some improvement, depending on the seed, but much less reliably than
+<code>'value'</code>. It gives the same baseline to a step at the beginning of a game, which
+has 200 rewards to come and a very negative return whatever the torque, and to a
+step at the end of a game, which has only a few. It cannot tell "this state was
+hard" from "this torque was bad", and the value network can.</p>
+<h2 id="watch-the-trained-bot-play">Watch the Trained Bot Play</h2>
+<p>The training saves the weights of the policy network in <code>pendulum-reinforce.pt</code>.
+The <code>ReinforceBot</code> has an optional <code>networkFile</code> parameter, which loads them
+(the mean and the learned <span class="arithmatex">\(\log \sigma\)</span>). The <code>pendreinforce-watch.py</code> script
+puts a bot with these weights in evaluation mode (it plays the mean torque and
+never learns), and gives it to the <code>PlayerShell</code> of the <em>Pendulum</em> package: the
+shell draws the pendulum in the terminal while the bot plays, and prints the
+angle, the speed, the torque and the score of each step.</p>
+<pre><code class="language-python">import sys
+
+from hackagames.pendulum import GameMaster
+from hackagames.pendulum.shell import PlayerShell
+from pendreinforcebot import ReinforceBot
+
+# The seed of the games can be given on the command line:
+#   python3 pendreinforce-watch.py 7
+seed= int( sys.argv[1] ) if len(sys.argv) &gt; 1 else 4
+
+# The bot plays with the weights saved by the training, and never learns:
+bot= ReinforceBot( networkFile= 'pendulum-reinforce.pt' ).setLearning( False )
+
+# The PlayerShell draws the pendulum in the terminal while the bot plays 3 games:
+scores= GameMaster( 200, seed ).launchLocal( [PlayerShell( bot )], 3 )[0]
+print( f&quot;scores: { [round(s) for s in scores] }&quot; )
+</code></pre>
+<p>Run it from the folder of the other files, once the training is done:</p>
+<pre><code class="language-sh">python3 pendreinforce-watch.py
+</code></pre>
+<p>Three games are played one after the other, then their scores are printed. A
+game lasts about ten seconds, because the shell waits 50 ms between two steps
+(<code>PlayerShell( bot, delay= 0.02 )</code> makes it faster). The mark at the top of the
+drawing is where the pendulum has to go. A bot at the level of the reference bot
+brings it there and holds it. Give another seed (<code>python3 pendreinforce-watch.py 7</code>)
+to watch other starts, and try the same script on a training that did not take off
+to see the difference.</p>
+<h2 id="going-further">Going Further</h2>
+<ul>
+<li><strong>Learn faster.</strong> The training uses 3.2 million steps for one pendulum, because
+  each game is used once. A few ideas to try, one at a time, judged on the frozen
+  score of several seeds: update more often (<code>games_per_update</code> lower, at the
+  price of a noisier gradient), draw less noise (<code>entropy</code> lower, at the price of
+  less exploration), or take bigger steps (<code>lr</code> higher, at the risk of an
+  unstable policy).</li>
+<li><strong>The standard deviation.</strong> Here, <span class="arithmatex">\(\sigma\)</span> is the same in every state. The
+  network can also give a <span class="arithmatex">\(\log \sigma\)</span> for each state (two outputs): the agent
+  would explore more where it is unsure.</li>
+<li><strong>The cut of the torque.</strong> The Gaussian draws any number, and the game cuts it
+  to <span class="arithmatex">\([-2, 2]\)</span>: all the torques above <span class="arithmatex">\(2\)</span> have the same effect but different
+  densities. Methods like <em>SAC</em> squash the drawn number with a <code>tanh</code> to stay in
+  the range.</li>
+<li><strong>Less noisy weights.</strong> Replace the return by a mix of a few rewards and the
+  value of a later state (<em>n-step</em> returns), or by <em>GAE</em>: this is the <em>actor-critic</em>
+  family, and what <em>PPO</em> (see the <a href="../drl/">Deep RL</a> tutorial) builds on. Keep in
+  mind that the 200th step of a game is a time limit: a learning method that
+  uses the value of the next state must <strong>not</strong> consider it as a final state.</li>
+<li><strong>Reuse the games.</strong> <em>REINFORCE</em> is <em>on-policy</em>: each game is used once.
+  Methods that learn a value <span class="arithmatex">\(Q(s, a)\)</span> <em>and</em> a policy that proposes the best
+  action, like <em>DDPG</em>, <em>TD3</em> or <em>SAC</em>, keep a replay buffer, as the
+  <a href="./dqn.md">DQN</a> tutorial does: they are the continuous-action counterparts of
+  DQN.</li>
+<li><strong>Discretize the torque.</strong> A single torque can also be handled by a DQN, if
+  you cut <span class="arithmatex">\([-2, 2]\)</span> into a few torques (for example <span class="arithmatex">\(-2, -1, 0, 1, 2\)</span>) and treat
+  them as 5 actions. With several torques to choose at once (a robot with six
+  joints), the number of combinations explodes, and the Gaussian policy does not
+  care.</li>
+</ul>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
+        <a href="../connect4-dqn/" class="btn btn-neutral float-left" title="Deep Q-Network"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+        <a href="../../hood/api/" class="btn btn-neutral float-right" title="Protocol API">Next <span class="icon icon-circle-arrow-right"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+    
+      <span><a href="../connect4-dqn/" style="color: #fcfcfc">&laquo; Previous</a></span>
+    
+    
+      <span><a href="../../hood/api/" style="color: #fcfcfc">Next &raquo;</a></span>
+    
+  </span>
+</div>
+    <script src="../../js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = "../..";</script>
+    <script src="../../js/theme_extra.js"></script>
+    <script src="../../js/theme.js"></script>
+      <script src="../../javascripts/mathjax.js"></script>
+      <script src="https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js"></script>
+      <script src="../../search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>
