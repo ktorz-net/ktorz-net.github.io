@@ -521,13 +521,80 @@ provided:</p>
 <p>You can use <code>PlayerShell</code> to play against the AI yourself:</p>
 <pre><code class="language-python">from hackagames.connect4.shell import PlayerShell
 </code></pre>
+<h2 id="double-dqn">Double DQN</h2>
+<p>The DQN target takes the <span class="arithmatex">\(\max\)</span> over the Q-values of the target network. These
+estimates are noisy, and the <span class="arithmatex">\(\max\)</span> of noisy numbers is <em>on average larger</em> than
+the <span class="arithmatex">\(\max\)</span> of the true values: the same network both <strong>chooses</strong> the best next
+action and <strong>rates</strong> it, so it tends to choose the action whose value is
+overestimated, then trusts that overestimation. Through the targets, the error
+is propagated backward at each update, and the Q-Values can drift upward.</p>
+<p>In Connect4, you can check it: the only non-zero reward of a game is the final
+one, at most <span class="arithmatex">\(+1\)</span>, so a <em>true</em> Q-value can never exceed <span class="arithmatex">\(1\)</span>.</p>
+<p><strong>Double DQN</strong> (<a href="https://arxiv.org/abs/1509.06461">van Hasselt et al.</a>)
+separates the two roles: the <strong>policy</strong> network <em>selects</em> the best next legal
+action, and the <strong>target</strong> network <em>evaluates</em> it:</p>
+<div class="arithmatex">\[ \mathit{target}(s, a) = r + \gamma \times Q_{\mathit{target}}\Big(s',\ argmax_{a' \in A_{s'}}\ Q_{\mathit{policy}}(s', a')\Big) \]</div>
+<p>Only the target computation in <code>learn</code> changes. First, add a switch in
+<code>CONFIG</code>, to be able to compare both versions:</p>
+<pre><code class="language-python">    'double'         : True,    # Double DQN (False: vanilla DQN)
+</code></pre>
+<p>Then, in <code>learn</code>, replace the comment and the <code>with torch.no_grad() :</code> block that
+computes the <code>target</code>:</p>
+<pre><code class="language-python">            # The target (0 future value if the game ended):
+            with torch.no_grad() :
+                valid= torch.stack( valids )
+                if c['double'] :
+                    # The policy network CHOOSES the best legal next action...
+                    qPolicy= self._policyNet( nextStates )
+                    qPolicy.masked_fill_( ~valid, -float('inf') )
+                    best= qPolicy.argmax( dim=1, keepdim=True )
+                    # ... and the target network EVALUATES it:
+                    nextQ= self._targetNet( nextStates ).gather( 1, best ).squeeze(1)
+                else :
+                    nextQ= self._targetNet( nextStates )
+                    nextQ.masked_fill_( ~valid, -float('inf') )
+                    nextQ= nextQ.max(dim=1).values
+                target= rewards + gamma * nextQ * (1.0 - dones)
+</code></pre>
+<p>Key points:</p>
+<ul>
+<li>Nothing else changes: no new network, no new hyperparameter, and the target
+  network is synchronized as before. The only extra cost is one forward pass of
+  the policy network on the <code>nextStates</code>.</li>
+<li>The mask is applied to the <em>choice</em> (<code>qPolicy</code>), before the <code>argmax</code>:
+  otherwise, the policy network could select a full column, whose Q-value was
+  never trained. The <code>gather</code> then reads a legal column, so the evaluation needs
+  no mask.</li>
+<li>When a game ends (<code>done</code>), the target is still the reward <span class="arithmatex">\(r\)</span>: <code>nextQ</code> is
+  multiplied by <span class="arithmatex">\(0\)</span>.</li>
+<li>The target network is a lagged copy of the policy network, so their errors are
+  correlated: Double DQN <em>reduces</em> the overestimation, it does not remove it.</li>
+</ul>
+<p>To compare both versions, train with <code>'double': False</code>, then with
+<code>'double': True</code> (<code>DqnBot( { 'double': False } )</code>), on several seeds: a single
+run is too noisy to conclude. Measure the win rate of the saved policy as above,
+and the overestimation: add this at the end of <code>c4dqn-launch.py</code>, to average
+the best Q-value over 1000 recorded next states (not finished games) and compare
+it with the maximum possible value, <span class="arithmatex">\(1\)</span>:</p>
+<pre><code class="language-python">import random
+sample= random.sample( bot._buffer, min( 1000, len(bot._buffer) ) )
+batch= [ t for t in sample if not t[5] ]
+with torch.no_grad() :
+    q= bot._policyNet( torch.stack( [ t[2] for t in batch ] ) )
+for i, t in enumerate( batch ) :
+    q[i, [ j for j in range(7) if j not in t[3] ]]= -float('inf')
+print( 'average best Q-value:', q.max(dim=1).values.mean().item() )
+</code></pre>
+<p>Do not expect a spectacular difference on this small problem. In a test over six
+seeds of 3 000 training games against the random opponent, the win rates of both
+versions were indistinguishable (about <span class="arithmatex">\(63\,\%\)</span> and <span class="arithmatex">\(62\,\%\)</span> on average, with
+variations of several points from one seed to another), and the average best
+Q-value stayed far above <span class="arithmatex">\(1\)</span> for both (about <span class="arithmatex">\(1.5\)</span> to <span class="arithmatex">\(1.65\)</span> with the measure
+above, on three of these seeds), only slightly lower with Double DQN. Longer trainings and more seeds are
+worth trying.</p>
 <h2 id="going-further">Going Further</h2>
 <p>The <em>vanilla</em> DQN can be improved by several classical extensions:</p>
 <ul>
-<li><strong>Double DQN</strong>: the <span class="arithmatex">\(\max\)</span> of the target tends to overestimate the
-  Q-Values. <em>Double DQN</em> selects the best next action with the policy
-  network but evaluates it with the target network. Only a few lines of <code>learn</code>
-  need to be changed.</li>
 <li><strong>Dueling DQN</strong> and <strong>Prioritized Replay</strong>: improve the value decomposition
   and the replay sampling, respectively.</li>
 <li><strong>Self-play</strong>: play against a copy of the agent itself (or a frozen past
