@@ -398,6 +398,7 @@ the <code>c4dbnbot.py</code> file:</p>
     'grad_steps'     : 32,      # gradient descents at the end of each game
     'batch_size'     : 64,      # transitions sampled per gradient descent
     'learning_starts': 500,     # recorded transitions before learning starts
+    'train_freq'     : 4,       # decisions between two gradient descents
     # Experience replay:
     'buffer_size'    : 100_000, # maximum number of stored transitions
     # Exploration:
